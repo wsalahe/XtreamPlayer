@@ -14,31 +14,39 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object Kasb {
+    // base: deeper than before, so the glass surfaces have something to sit on
     val Ink = Color(0xFF050507)
-    val Ink2 = Color(0xFF0A0A0E)
-    val Card = Color(0xFF0C0C11)
-    val Card2 = Color(0xFF111118)
-    val Line = Color(0xFF20202A)
-    val Txt = Color(0xFFF5F5F7)
-    val Mut = Color(0xFF8B8B98)
-    val Vio = Color(0xFF6D5EFC)
+    val Ink2 = Color(0xFF0A0A10)
+    val Card = Color(0xFF12121B)
+    val Card2 = Color(0xFF171722)
+    val Line = Color(0xFF24242F)
+    val Txt = Color(0xFFF7F7FA)
+    val Mut = Color(0xFF8E8EA0)
+    // one saturated accent per section
+    val Vio = Color(0xFF7C5CFF)
     val Blue = Color(0xFF3B82F6)
-    val Teal = Color(0xFF5EEAD4)
-    val Red = Color(0xFFF87171)
-    val Gold = Color(0xFFFBBF24)
+    val Teal = Color(0xFF2FE3C4)
+    val Red = Color(0xFFFF6B6B)
+    val Gold = Color(0xFFF5B93B)
 
-    // spacing scale: every gutter, pad and stack comes from here
+    /** Radii: every surface uses one of these three. */
+    object R {
+        val card = 24.dp
+        val inner = 16.dp
+        val chip = 12.dp
+    }
+
+    /** Spacing: 8-point rhythm. */
     object Space {
         val xs = 4.dp
         val s = 8.dp
         val m = 12.dp
         val l = 16.dp
-        val xl = 20.dp
-        val xxl = 28.dp
-        val bottomBar = 96.dp
+        val xl = 24.dp
+        val xxl = 32.dp
+        val bottomBar = 108.dp
     }
 
-    // elevation levels, so depth is a decision rather than a number per screen
     object Elev {
         val rest = 6.dp
         val pressed = 1.dp
@@ -50,14 +58,14 @@ object Kasb {
 }
 
 private val typography = Typography(
-    displayLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 34.sp, color = Kasb.Txt),
-    headlineMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Kasb.Txt),
-    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Kasb.Txt),
-    titleMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Kasb.Txt),
-    bodyLarge = TextStyle(fontWeight = FontWeight.Normal, fontSize = 15.sp, color = Kasb.Txt),
-    bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 13.5.sp, color = Kasb.Mut),
+    displayLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.4).sp, color = Kasb.Txt),
+    headlineMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp, color = Kasb.Txt),
+    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp, color = Kasb.Txt),
+    titleMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 22.sp, color = Kasb.Txt),
+    bodyLarge = TextStyle(fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp, color = Kasb.Txt),
+    bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp, color = Kasb.Mut),
     labelLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Kasb.Txt),
-    labelSmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 11.sp, color = Kasb.Mut)
+    labelSmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 12.sp, color = Kasb.Mut)
 )
 
 private val colors = darkColorScheme(
@@ -78,8 +86,8 @@ private val colors = darkColorScheme(
 private val shapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(22.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )
 

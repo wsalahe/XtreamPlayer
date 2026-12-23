@@ -14,6 +14,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wsalahe.xtreamplayer.data.Episode
 import com.wsalahe.xtreamplayer.data.MediaItem
@@ -21,6 +24,7 @@ import com.wsalahe.xtreamplayer.data.Server
 import com.wsalahe.xtreamplayer.data.ServerKind
 import com.wsalahe.xtreamplayer.ui.AddServerScreen
 import com.wsalahe.xtreamplayer.ui.MainShell
+import com.wsalahe.xtreamplayer.ui.SplashOverlay
 import com.wsalahe.xtreamplayer.ui.PlayerScreen
 import com.wsalahe.xtreamplayer.ui.SearchScreen
 import com.wsalahe.xtreamplayer.ui.SeriesScreen
@@ -40,7 +44,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             val vm: AppVm = viewModel()
             XtreamTheme {
-                AppRoot(vm, deep)
+                var splash by remember { mutableStateOf(true) }
+                Box(Modifier.fillMaxSize()) {
+                    AppRoot(vm, deep)
+                    if (splash) SplashOverlay { splash = false }
+                }
             }
         }
     }

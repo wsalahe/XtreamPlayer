@@ -58,7 +58,14 @@ fun MainShell(
     onRestart: (HistoryEntry) -> Unit,
     onSearch: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize().background(Kasb.Ink)) {
+    Aurora(accent = when (tab) {
+        ShellTab.LIVE -> Kasb.Teal
+        ShellTab.MOVIES -> Kasb.Blue
+        ShellTab.SERIES -> Kasb.Vio
+        ShellTab.SETTINGS -> Kasb.Mut
+        ShellTab.HOME -> Kasb.Vio
+    }) {
+    Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             androidx.compose.animation.Crossfade(targetState = tab, label = "tab") { current ->
             when (current) {
@@ -81,15 +88,27 @@ fun MainShell(
         }
         BottomBar(tab, onTab)
     }
+    }
 }
 
 @Composable
 private fun BottomBar(tab: ShellTab, onTab: (ShellTab) -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+    ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Kasb.Ink2)
-            .navigationBarsPadding()
+            .clip(RoundedCornerShape(26.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF191926), Color(0xFF0D0D14))))
+            .border(
+                1.dp,
+                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.02f))),
+                RoundedCornerShape(26.dp)
+            )
             .padding(horizontal = 6.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -98,6 +117,7 @@ private fun BottomBar(tab: ShellTab, onTab: (ShellTab) -> Unit) {
         HomeBarButton(tab == ShellTab.HOME, Modifier.weight(1f)) { onTab(ShellTab.HOME) }
         BarItem(ShellTab.SERIES, stringResource(R.string.series), tab, onTab, Modifier.weight(1f))
         BarItem(ShellTab.SETTINGS, stringResource(R.string.settings), tab, onTab, Modifier.weight(1f))
+    }
     }
 }
 
