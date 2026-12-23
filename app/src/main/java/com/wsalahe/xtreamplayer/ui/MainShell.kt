@@ -138,12 +138,12 @@ private fun HomeBarButton(selected: Boolean, modifier: Modifier = Modifier, onCl
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            if (selected) Kasb.Amber else Kasb.Vio,
-                            if (selected) Color(0xFF3B82F6) else Kasb.Blue
+                            if (selected) Kasb.Amber else Kasb.Copper,
+                            if (selected) Kasb.Copper else Kasb.Amber
                         )
                     )
                 )
-                .border(3.dp, Kasb.Ink2, CircleShape),
+                .border(3.dp, Kasb.Ink, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             BarGlyph(ShellTab.HOME, if (selected) Kasb.Ink else Color.White, Modifier.size(24.dp))
