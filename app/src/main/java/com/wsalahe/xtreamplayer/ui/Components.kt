@@ -1,6 +1,11 @@
 package com.wsalahe.xtreamplayer.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +33,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -212,8 +219,27 @@ fun TopBar(
 
 @Composable
 fun LoadingBox() {
+    var pulse by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            pulse = !pulse
+            kotlinx.coroutines.delay(720)
+        }
+    }
+    val glow by animateFloatAsState(if (pulse) 0.35f else 1f, tween(720), label = "loadPulse")
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = Kasb.Amber, strokeWidth = 2.dp, modifier = Modifier.size(34.dp))
+        Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawArc(
+                    color = Kasb.Amber.copy(alpha = glow),
+                    startAngle = -90f,
+                    sweepAngle = 270f,
+                    useCenter = false,
+                    style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round)
+                )
+                drawCircle(Kasb.Amber.copy(alpha = glow * 0.5f), radius = 2.5.dp.toPx(), center = center)
+            }
+        }
     }
 }
 
@@ -221,13 +247,32 @@ fun LoadingBox() {
 fun ErrorBox(message: String?, onRetry: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(28.dp)) {
+            Box(
+                Modifier
+                    .size(58.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Kasb.Clay.copy(alpha = 0.14f))
+                    .border(1.dp, Kasb.Clay.copy(alpha = 0.35f), RoundedCornerShape(18.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("!", style = MaterialTheme.typography.titleLarge, color = Kasb.Clay)
+            }
+            Spacer(Modifier.height(14.dp))
             Text(
                 text = message ?: stringResource(R.string.server_error),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(16.dp))
-            GradientButton(stringResource(R.string.retry), modifier = Modifier.width(160.dp), onClick = onRetry)
+            Spacer(Modifier.height(18.dp))
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Brush.linearGradient(listOf(Kasb.Copper, Kasb.Amber)))
+                    .clickable(onClick = onRetry)
+                    .padding(horizontal = 26.dp, vertical = 11.dp)
+            ) {
+                Text(stringResource(R.string.retry), style = MaterialTheme.typography.labelLarge, color = Kasb.Ink)
+            }
         }
     }
 }
@@ -238,14 +283,15 @@ fun EmptyState(title: String, subtitle: String? = null) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(28.dp)) {
             Box(
                 Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(Kasb.AccentSoft),
+                    .size(62.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Kasb.Amber.copy(alpha = 0.10f))
+                    .border(1.dp, Kasb.Amber.copy(alpha = 0.28f), RoundedCornerShape(20.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                PlayGlyph(Modifier.size(22.dp), Kasb.Amber)
+                PlayGlyph(Modifier.size(20.dp), Kasb.Amber)
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             if (subtitle != null) {
                 Spacer(Modifier.height(6.dp))
