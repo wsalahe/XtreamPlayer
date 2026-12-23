@@ -62,6 +62,18 @@ jobs:
           echo "::add-mask::$U"
           echo "::add-mask::$P"
 
+      - name: Check the line answers from this runner
+        env:
+          H: ${{ secrets.XT_HOST }}
+          U: ${{ secrets.XT_USER }}
+          P: ${{ secrets.XT_PASS }}
+        run: |
+          B="http://$H"
+          code=$(curl -s -m 30 -o /tmp/ui.json -w '%{http_code}' -A "XtreamPlayer/1.2" "$B/player_api.php?username=$U&password=$P")
+          echo "player_api http=$code auth=$(python3 -c "import json;d=json.load(open('/tmp/ui.json'));print(d.get('user_info',{}).get('auth'))" 2>/dev/null || echo unreadable)"
+          code=$(curl -s -m 60 -o /tmp/ls.json -w '%{http_code}' -A "XtreamPlayer/1.2" "$B/player_api.php?username=$U&password=$P&action=get_live_streams")
+          echo "live_streams http=$code bytes=$(wc -c </tmp/ls.json)"
+
       - name: Run emulator and take screenshots
         env:
           XT_HOST: ${{ secrets.XT_HOST }}
