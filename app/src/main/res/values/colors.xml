@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ink">#050507</color>
+    <color name="ink">#08080A</color>
     <color name="ink2">#0A0A0E</color>
     <color name="card">#0C0C11</color>
     <color name="line">#20202A</color>

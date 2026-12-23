@@ -164,13 +164,13 @@ fun DetailOverlay(
                         .clickable(onClick = onClose),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("✕", style = MaterialTheme.typography.labelLarge, fontSize = 14.sp, color = Color.White)
+                    Text("✕", style = MaterialTheme.typography.labelLarge, fontSize = Kasb.Type.body, color = Color.White)
                 }
                 Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp, vertical = 14.dp)) {
                     Text(
                         title,
                         style = MaterialTheme.typography.displayLarge,
-                        fontSize = 27.sp,
+                        fontSize = Kasb.Type.screen,
                         lineHeight = 32.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -187,7 +187,7 @@ fun DetailOverlay(
             Column(Modifier.padding(horizontal = 18.dp)) {
                 Spacer(Modifier.height(6.dp))
                 if (!genre.isNullOrBlank()) {
-                    Text(genre!!, style = MaterialTheme.typography.labelSmall, fontSize = 12.5.sp, color = Kasb.Teal, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(genre!!, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.meta, color = Kasb.Amber, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(12.dp))
                 }
 
@@ -206,7 +206,7 @@ fun DetailOverlay(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 PlayGlyph(Modifier.size(13.dp), Color.White)
                                 Spacer(Modifier.width(9.dp))
-                                Text(stringResource(R.string.play), style = MaterialTheme.typography.labelLarge, fontSize = 15.sp, color = Color.White)
+                                Text(stringResource(R.string.play), style = MaterialTheme.typography.labelLarge, fontSize = Kasb.Type.card, color = Color.White)
                             }
                         }
                     }
@@ -224,23 +224,23 @@ fun DetailOverlay(
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            SectionGlyph(Glyph.MOST, Kasb.Teal, Modifier.size(14.dp))
+                            SectionGlyph(Glyph.MOST, Kasb.Amber, Modifier.size(14.dp))
                             Spacer(Modifier.width(7.dp))
-                            Text(stringResource(R.string.download_start), style = MaterialTheme.typography.labelLarge, fontSize = 13.sp, color = Kasb.Txt)
+                            Text(stringResource(R.string.download_start), style = MaterialTheme.typography.labelLarge, fontSize = Kasb.Type.body, color = Kasb.Txt)
                         }
                     }
                 }
 
                 if (!plot.isNullOrBlank()) {
                     Spacer(Modifier.height(20.dp))
-                    Text(stringResource(R.string.plot), style = MaterialTheme.typography.titleLarge, fontSize = 18.sp)
+                    Text(stringResource(R.string.plot), style = MaterialTheme.typography.titleLarge, fontSize = Kasb.Type.section)
                     Spacer(Modifier.height(8.dp))
-                    Text(plot!!, style = MaterialTheme.typography.bodyMedium, fontSize = 14.sp, lineHeight = 22.sp)
+                    Text(plot!!, style = MaterialTheme.typography.bodyMedium, fontSize = Kasb.Type.body, lineHeight = 22.sp)
                 }
 
                 if (!cast.isNullOrBlank()) {
                     Spacer(Modifier.height(20.dp))
-                    Text(stringResource(R.string.cast), style = MaterialTheme.typography.titleLarge, fontSize = 18.sp)
+                    Text(stringResource(R.string.cast), style = MaterialTheme.typography.titleLarge, fontSize = Kasb.Type.section)
                     Spacer(Modifier.height(10.dp))
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -259,7 +259,7 @@ fun DetailOverlay(
                                     Text(
                                         person.take(1),
                                         style = MaterialTheme.typography.titleLarge,
-                                        fontSize = 20.sp,
+                                        fontSize = Kasb.Type.section,
                                         color = Color.White
                                     )
                                 }
@@ -267,7 +267,7 @@ fun DetailOverlay(
                                 Text(
                                     person,
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontSize = 11.sp,
+                                    fontSize = Kasb.Type.micro,
                                     color = Kasb.Txt,
                                     maxLines = 2,
                                     textAlign = TextAlign.Center,
@@ -281,15 +281,15 @@ fun DetailOverlay(
                 if (!director.isNullOrBlank()) {
                     Spacer(Modifier.height(18.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.director), style = MaterialTheme.typography.labelSmall, fontSize = 12.sp, color = Kasb.Mut)
+                        Text(stringResource(R.string.director), style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.meta, color = Kasb.Mut)
                         Spacer(Modifier.width(8.dp))
-                        Text(director!!, style = MaterialTheme.typography.labelLarge, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(director!!, style = MaterialTheme.typography.labelLarge, fontSize = Kasb.Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
 
                 if (item.tab == Tab.SERIES) {
                     Spacer(Modifier.height(20.dp))
-                    Text(stringResource(R.string.episodes), style = MaterialTheme.typography.titleLarge, fontSize = 18.sp)
+                    Text(stringResource(R.string.episodes), style = MaterialTheme.typography.titleLarge, fontSize = Kasb.Type.section)
                     Spacer(Modifier.height(10.dp))
                     val seasons = series?.seasons ?: emptyList()
                     if (loading) {
@@ -322,14 +322,14 @@ fun DetailOverlay(
                                     Text(
                                         "${ep.number}",
                                         style = MaterialTheme.typography.labelLarge,
-                                        fontSize = 13.sp,
+                                        fontSize = Kasb.Type.body,
                                         color = Kasb.Vio,
                                         modifier = Modifier.width(26.dp)
                                     )
                                     Text(
                                         ep.title,
                                         style = MaterialTheme.typography.labelLarge,
-                                        fontSize = 13.sp,
+                                        fontSize = Kasb.Type.body,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
@@ -348,7 +348,7 @@ fun DetailOverlay(
                                         SectionGlyph(Glyph.MOST, Kasb.Mut, Modifier.size(13.dp))
                                     }
                                     Spacer(Modifier.width(8.dp))
-                                    PlayGlyph(Modifier.size(12.dp), Kasb.Teal)
+                                    PlayGlyph(Modifier.size(12.dp), Kasb.Amber)
                                 }
                             }
                         }
@@ -375,12 +375,12 @@ fun DetailOverlay(
                         .clickable(enabled = false) {}
                         .padding(18.dp)
                 ) {
-                    Text(stringResource(R.string.download_choose), style = MaterialTheme.typography.titleLarge, fontSize = 19.sp)
+                    Text(stringResource(R.string.download_choose), style = MaterialTheme.typography.titleLarge, fontSize = Kasb.Type.section)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         if (pickerFor != null) item.name + " · " + pickerFor!!.title else item.name,
                         style = MaterialTheme.typography.labelSmall,
-                        fontSize = 12.sp,
+                        fontSize = Kasb.Type.meta,
                         color = Kasb.Mut,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -388,10 +388,10 @@ fun DetailOverlay(
                     Spacer(Modifier.height(14.dp))
                     when {
                         tiersLoading -> Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodyMedium)
-                        tiers.isEmpty() -> Text(stringResource(R.string.download_one_quality), style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp)
+                        tiers.isEmpty() -> Text(stringResource(R.string.download_one_quality), style = MaterialTheme.typography.bodyMedium, fontSize = Kasb.Type.body)
                         else -> {
                             if (tiers.size == 1) {
-                                Text(stringResource(R.string.download_one_quality), style = MaterialTheme.typography.labelSmall, fontSize = 12.sp, color = Kasb.Mut)
+                                Text(stringResource(R.string.download_one_quality), style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.meta, color = Kasb.Mut)
                                 Spacer(Modifier.height(8.dp))
                             }
                             tiers.forEachIndexed { i, t ->
@@ -411,13 +411,13 @@ fun DetailOverlay(
                                         .padding(horizontal = 14.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(t.label, style = MaterialTheme.typography.labelLarge, fontSize = 14.sp, color = if (selected) Kasb.Txt else Kasb.Mut)
+                                    Text(t.label, style = MaterialTheme.typography.labelLarge, fontSize = Kasb.Type.body, color = if (selected) Kasb.Txt else Kasb.Mut)
                                     Spacer(Modifier.weight(1f))
                                     Text(
                                         humanSize(t.sizeBytes),
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 12.sp,
-                                        color = if (selected) Kasb.Teal else Kasb.Mut
+                                        fontSize = Kasb.Type.meta,
+                                        color = if (selected) Kasb.Amber else Kasb.Mut
                                     )
                                     Spacer(Modifier.width(10.dp))
                                     Box(
@@ -446,7 +446,7 @@ fun DetailOverlay(
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(stringResource(R.string.download_start), style = MaterialTheme.typography.labelLarge, fontSize = 15.sp, color = Color.White)
+                                Text(stringResource(R.string.download_start), style = MaterialTheme.typography.labelLarge, fontSize = Kasb.Type.card, color = Color.White)
                             }
                         }
                     }
@@ -466,6 +466,6 @@ private fun MetaPill(text: String, color: Color = Kasb.Txt) {
             .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
             .padding(horizontal = 9.dp, vertical = 4.dp)
     ) {
-        Text(text, style = MaterialTheme.typography.labelSmall, fontSize = 11.5.sp, color = color, fontWeight = FontWeight.Bold)
+        Text(text, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = color, fontWeight = FontWeight.Bold)
     }
 }

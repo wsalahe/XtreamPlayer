@@ -60,11 +60,11 @@ fun MainShell(
     onPlayFile: (com.wsalahe.xtreamplayer.data.DownloadTask) -> Unit
 ) {
     Aurora(accent = when (tab) {
-        ShellTab.LIVE -> Kasb.Teal
+        ShellTab.LIVE -> Kasb.Amber
         ShellTab.MOVIES -> Kasb.Blue
         ShellTab.SERIES -> Kasb.Vio
         ShellTab.SETTINGS -> Kasb.Mut
-        ShellTab.DOWNLOADS -> Kasb.Teal
+        ShellTab.DOWNLOADS -> Kasb.Amber
         ShellTab.HOME -> Kasb.Vio
     }) {
     Column(Modifier.fillMaxSize()) {
@@ -138,7 +138,7 @@ private fun HomeBarButton(selected: Boolean, modifier: Modifier = Modifier, onCl
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            if (selected) Kasb.Teal else Kasb.Vio,
+                            if (selected) Kasb.Amber else Kasb.Vio,
                             if (selected) Color(0xFF3B82F6) else Kasb.Blue
                         )
                     )
@@ -151,8 +151,8 @@ private fun HomeBarButton(selected: Boolean, modifier: Modifier = Modifier, onCl
         Text(
             text = stringResource(R.string.home),
             style = MaterialTheme.typography.labelSmall,
-            fontSize = 10.5.sp,
-            color = if (selected) Kasb.Teal else Kasb.Mut,
+            fontSize = Kasb.Type.micro,
+            color = if (selected) Kasb.Amber else Kasb.Mut,
             modifier = Modifier.offset(y = (-14).dp)
         )
     }
@@ -176,21 +176,29 @@ private fun BarItem(
             .padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        BarGlyph(item, if (selected) Kasb.Teal else if (focused) Kasb.Txt else Kasb.Mut, Modifier.size(22.dp))
+        if (selected) {
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Brush.linearGradient(listOf(Kasb.Copper, Kasb.Amber)))
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BarGlyph(item, Kasb.Ink, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(label, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Kasb.Ink, maxLines = 1)
+            }
+            return@Column
+        }
+        BarGlyph(item, if (focused) Kasb.Txt else Kasb.Mut, Modifier.size(22.dp))
         Spacer(Modifier.height(3.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            fontSize = 10.5.sp,
-            color = if (selected) Kasb.Teal else Kasb.Mut
+            fontSize = Kasb.Type.micro,
+            color = if (selected) Kasb.Amber else Kasb.Mut
         )
-        Spacer(Modifier.height(3.dp))
-        Box(
-            Modifier
-                .size(width = 14.dp, height = 3.dp)
-                .clip(CircleShape)
-                .background(if (selected) Kasb.Teal else Color.Transparent)
-        )
+
     }
 }
 

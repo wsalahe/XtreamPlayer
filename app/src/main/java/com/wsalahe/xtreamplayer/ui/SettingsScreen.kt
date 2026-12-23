@@ -45,7 +45,7 @@ fun SettingsContent(vm: AppVm, onOpenServers: () -> Unit, onAddServer: () -> Uni
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Spacer(Modifier.height(14.dp))
-        Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineMedium, fontSize = 24.sp)
+        Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineMedium, fontSize = Kasb.Type.screen)
 
         // profile
         KasbCard(accent = Kasb.Vio, contentPadding = PaddingValues(14.dp)) {
@@ -58,21 +58,21 @@ fun SettingsContent(vm: AppVm, onOpenServers: () -> Unit, onAddServer: () -> Uni
                 placeholder = { Text("Waleed", style = MaterialTheme.typography.labelSmall) },
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Kasb.Teal,
+                    focusedBorderColor = Kasb.Amber,
                     unfocusedBorderColor = Kasb.Line,
                     focusedContainerColor = Color(0xFF101017),
                     unfocusedContainerColor = Color(0xFF101017),
                     focusedTextColor = Kasb.Txt,
                     unfocusedTextColor = Kasb.Txt,
-                    cursorColor = Kasb.Teal
+                    cursorColor = Kasb.Amber
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
         }
 
         // language
-        KasbCard(accent = Kasb.Teal, contentPadding = PaddingValues(14.dp)) {
-            SettingHead(Glyph.SEARCH, Kasb.Teal, stringResource(R.string.language))
+        KasbCard(accent = Kasb.Amber, contentPadding = PaddingValues(14.dp)) {
+            SettingHead(Glyph.SEARCH, Kasb.Amber, stringResource(R.string.language))
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip(stringResource(R.string.arabic), vm.language == "ar") { vm.applyLanguage("ar") }
@@ -114,7 +114,7 @@ fun SettingsContent(vm: AppVm, onOpenServers: () -> Unit, onAddServer: () -> Uni
                         .background(Color(0xFF101017))
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
-                    Text("v" + BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, color = Kasb.Mut)
+                    Text("v" + BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Kasb.Mut)
                 }
             }
         }
@@ -136,6 +136,6 @@ private fun SettingHead(glyph: Glyph, accent: Color, title: String) {
             SectionGlyph(glyph, accent, Modifier.size(16.dp))
         }
         Spacer(Modifier.width(10.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium, fontSize = 15.sp)
+        Text(title, style = MaterialTheme.typography.titleMedium, fontSize = Kasb.Type.card)
     }
 }

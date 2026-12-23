@@ -47,7 +47,7 @@ fun SearchScreen(
 ) {
     var q = vm.query
     LaunchedEffect(q) { vm.searchAll(q) }
-    Aurora(accent = Kasb.Blue) {
+    Aurora(accent = Kasb.Amber) {
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -62,7 +62,7 @@ fun SearchScreen(
                 contentAlignment = Alignment.Center
             ) { Text("›", style = MaterialTheme.typography.titleLarge, color = Kasb.Txt) }
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.search_all), style = MaterialTheme.typography.displayLarge, fontSize = 21.sp)
+            Text(stringResource(R.string.search_all), style = MaterialTheme.typography.displayLarge, fontSize = Kasb.Type.section)
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
@@ -73,13 +73,13 @@ fun SearchScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Kasb.Teal,
+                    focusedBorderColor = Kasb.Amber,
                     unfocusedBorderColor = Kasb.Line,
                     focusedContainerColor = androidx.compose.ui.graphics.Color(0xFF15151F),
                     unfocusedContainerColor = androidx.compose.ui.graphics.Color(0xFF15151F),
                     focusedTextColor = Kasb.Txt,
                     unfocusedTextColor = Kasb.Txt,
-                    cursorColor = Kasb.Teal
+                    cursorColor = Kasb.Amber
                 ),
                 modifier = Modifier.weight(1f)
             )
@@ -101,7 +101,7 @@ fun SearchScreen(
                         PosterCard(
                             item = item,
                             accent = when (item.tab) {
-                                Tab.LIVE -> Kasb.Teal
+                                Tab.LIVE -> Kasb.Amber
                                 Tab.MOVIES -> Kasb.Blue
                                 else -> Kasb.Vio
                             },

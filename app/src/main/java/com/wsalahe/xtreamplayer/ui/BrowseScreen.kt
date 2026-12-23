@@ -81,7 +81,7 @@ fun BrowseScreen(
                         Tab.SERIES -> stringResource(R.string.series)
                     },
                     style = MaterialTheme.typography.displayLarge,
-                    fontSize = 27.sp
+                    fontSize = Kasb.Type.screen
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
@@ -90,7 +90,7 @@ fun BrowseScreen(
                         else -> stringResource(R.string.items_count, list.size)
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 12.sp
+                    fontSize = Kasb.Type.meta
                 )
             }
             Box(
@@ -118,13 +118,13 @@ fun BrowseScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Kasb.Teal,
+                    focusedBorderColor = Kasb.Amber,
                     unfocusedBorderColor = Kasb.Line,
                     focusedContainerColor = Color(0xFF15151F),
                     unfocusedContainerColor = Color(0xFF15151F),
                     focusedTextColor = Kasb.Txt,
                     unfocusedTextColor = Kasb.Txt,
-                    cursorColor = Kasb.Teal
+                    cursorColor = Kasb.Amber
                 ),
                 modifier = Modifier.weight(1f)
             )
@@ -170,7 +170,7 @@ fun BrowseScreen(
                         PosterCard(
                             item = item,
                             accent = when (tab) {
-                                Tab.LIVE -> Kasb.Teal
+                                Tab.LIVE -> Kasb.Amber
                                 Tab.MOVIES -> Kasb.Blue
                                 Tab.SERIES -> Kasb.Vio
                             },
@@ -242,7 +242,7 @@ fun BrowseScreen(
                                                 else -> if (digits.length < 5) digits += k
                                             }
                                         }) {
-                                            Text(k, style = MaterialTheme.typography.titleMedium, fontSize = 15.sp)
+                                            Text(k, style = MaterialTheme.typography.titleMedium, fontSize = Kasb.Type.card)
                                         }
                                     }
                                 }
@@ -253,7 +253,7 @@ fun BrowseScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showKeypad = false }) {
-                    Text(stringResource(R.string.close), color = Kasb.Teal)
+                    Text(stringResource(R.string.close), color = Kasb.Amber)
                 }
             }
         )

@@ -102,7 +102,7 @@ fun GradientButton(
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            fontSize = 15.sp,
+            fontSize = Kasb.Type.card,
             color = Color.White,
             modifier = Modifier.padding(horizontal = 22.dp)
         )
@@ -129,7 +129,7 @@ fun GhostButton(
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(RoundedCornerShape(14.dp))
             .background(if (focused) Kasb.Card2 else Kasb.Card)
-            .border(1.dp, if (focused) Kasb.Teal else Kasb.Line, RoundedCornerShape(14.dp))
+            .border(1.dp, if (focused) Kasb.Amber else Kasb.Line, RoundedCornerShape(14.dp))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -159,7 +159,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = when {
-                    focused -> Kasb.Teal
+                    focused -> Kasb.Amber
                     selected -> Color.Transparent
                     else -> Color.White.copy(alpha = 0.10f)
                 },
@@ -172,7 +172,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            fontSize = 12.5.sp,
+            fontSize = Kasb.Type.meta,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
             color = if (selected) Color.White else Kasb.Mut,
             maxLines = 1
@@ -213,7 +213,7 @@ fun TopBar(
 @Composable
 fun LoadingBox() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = Kasb.Teal, strokeWidth = 2.dp, modifier = Modifier.size(34.dp))
+        CircularProgressIndicator(color = Kasb.Amber, strokeWidth = 2.dp, modifier = Modifier.size(34.dp))
     }
 }
 
@@ -243,7 +243,7 @@ fun EmptyState(title: String, subtitle: String? = null) {
                     .background(Kasb.AccentSoft),
                 contentAlignment = Alignment.Center
             ) {
-                PlayGlyph(Modifier.size(22.dp), Kasb.Teal)
+                PlayGlyph(Modifier.size(22.dp), Kasb.Amber)
             }
             Spacer(Modifier.height(14.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -271,7 +271,7 @@ fun MediaCard(
         modifier = modifier
             .clip(shape)
             .background(if (focused) Kasb.Card2 else Kasb.Card)
-            .border(if (focused) 2.dp else 1.dp, if (focused) Kasb.Teal else Kasb.Line, shape)
+            .border(if (focused) 2.dp else 1.dp, if (focused) Kasb.Amber else Kasb.Line, shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(6.dp)
     ) {
@@ -306,7 +306,7 @@ fun MediaCard(
                         .background(Color(0xCC000000))
                         .padding(horizontal = 6.dp, vertical = 1.dp)
                 ) {
-                    Text("${item.num}", style = MaterialTheme.typography.labelSmall, color = Kasb.Teal)
+                    Text("${item.num}", style = MaterialTheme.typography.labelSmall, color = Kasb.Amber)
                 }
             }
             IconButton(
@@ -327,7 +327,7 @@ fun MediaCard(
         Text(
             text = item.name,
             style = MaterialTheme.typography.labelSmall,
-            fontSize = 12.sp,
+            fontSize = Kasb.Type.meta,
             fontWeight = if (poster) FontWeight.Bold else FontWeight.Normal,
             color = Kasb.Txt,
             maxLines = if (poster) 2 else 1,
@@ -398,7 +398,7 @@ fun RoundIconButton(modifier: Modifier = Modifier, size: Int = 44, onClick: () -
             .size(size.dp)
             .clip(CircleShape)
             .background(if (focused) Color(0x33FFFFFF) else Color(0x1AFFFFFF))
-            .border(if (focused) 2.dp else 0.dp, if (focused) Kasb.Teal else Color.Transparent, CircleShape)
+            .border(if (focused) 2.dp else 0.dp, if (focused) Kasb.Amber else Color.Transparent, CircleShape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center
     ) { content() }
@@ -471,7 +471,7 @@ fun KasbCard(
                 }
                 .border(
                     width = if (focused) 2.dp else 1.dp,
-                    brush = if (focused) Brush.verticalGradient(listOf(Kasb.Teal, Kasb.Teal))
+                    brush = if (focused) Brush.verticalGradient(listOf(Kasb.Amber, Kasb.Amber))
                     else Brush.verticalGradient(
                         listOf(
                             Color.White.copy(alpha = 0.18f),
@@ -501,7 +501,7 @@ fun CountChip(text: String, accent: Color) {
             .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 2.dp)
     ) {
-        Text(text, style = MaterialTheme.typography.labelSmall, color = accent, fontSize = 11.sp, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelSmall, color = accent, fontSize = Kasb.Type.micro, maxLines = 1)
     }
 }
 

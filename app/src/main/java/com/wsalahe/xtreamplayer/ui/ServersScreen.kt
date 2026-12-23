@@ -99,13 +99,13 @@ fun ServersManagerScreen(
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Kasb.Teal,
+                focusedBorderColor = Kasb.Amber,
                 unfocusedBorderColor = Kasb.Line,
                 focusedContainerColor = Kasb.Card,
                 unfocusedContainerColor = Kasb.Card,
                 focusedTextColor = Kasb.Txt,
                 unfocusedTextColor = Kasb.Txt,
-                cursorColor = Kasb.Teal
+                cursorColor = Kasb.Amber
             ),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp)
         )
@@ -167,7 +167,7 @@ fun ServersManagerScreen(
             },
             confirmButton = {
                 TextButton(onClick = { qrServer = null }) {
-                    Text(stringResource(R.string.close), color = Kasb.Teal)
+                    Text(stringResource(R.string.close), color = Kasb.Amber)
                 }
             }
         )
@@ -193,8 +193,8 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
             .border(1.dp, Kasb.Line, RoundedCornerShape(14.dp))
             .padding(vertical = 10.dp, horizontal = 10.dp)
     ) {
-        Text(value, style = MaterialTheme.typography.titleMedium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(label, style = MaterialTheme.typography.labelSmall, fontSize = 10.5.sp)
+        Text(value, style = MaterialTheme.typography.titleMedium, fontSize = Kasb.Type.card, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro)
     }
 }
 
@@ -222,7 +222,7 @@ private fun ServerCard(
             .fillMaxWidth()
             .clip(shape)
             .background(Kasb.Card)
-            .border(if (focused) 2.dp else 1.dp, if (focused) Kasb.Teal else if (isActive) Kasb.Blue else Kasb.Line, shape)
+            .border(if (focused) 2.dp else 1.dp, if (focused) Kasb.Amber else if (isActive) Kasb.Blue else Kasb.Line, shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(14.dp)
     ) {
@@ -238,11 +238,11 @@ private fun ServerCard(
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(server.name, style = MaterialTheme.typography.titleMedium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(server.name, style = MaterialTheme.typography.titleMedium, fontSize = Kasb.Type.card, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     text = if (server.kind == ServerKind.M3U) server.m3uUrl else server.host,
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 11.sp,
+                    fontSize = Kasb.Type.micro,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -257,8 +257,8 @@ private fun ServerCard(
                     Text(
                         text = stringResource(R.string.days_left_fmt, info.daysLeft),
                         style = MaterialTheme.typography.labelSmall,
-                        fontSize = 10.5.sp,
-                        color = if (info.daysLeft > 7) Kasb.Teal else Kasb.Gold
+                        fontSize = Kasb.Type.micro,
+                        color = if (info.daysLeft > 7) Kasb.Amber else Kasb.Gold
                     )
                 }
             }
@@ -268,20 +268,20 @@ private fun ServerCard(
             Text(
                 text = if (info?.active == true) stringResource(R.string.active) else stringResource(R.string.status_unknown),
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.sp,
-                color = if (info?.active == true) Kasb.Teal else Kasb.Red
+                fontSize = Kasb.Type.micro,
+                color = if (info?.active == true) Kasb.Amber else Kasb.Red
             )
             Spacer(Modifier.width(10.dp))
             Text(
                 text = if (info != null && info.expDate > 0) expiryText(info.expDate) else "—",
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.sp
+                fontSize = Kasb.Type.micro
             )
             Spacer(Modifier.weight(1f))
             Text(
                 text = if (ping != null && ping >= 0) "$ping ${stringResource(R.string.ms)}" else "—",
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.sp,
+                fontSize = Kasb.Type.micro,
                 color = Kasb.Mut
             )
         }
@@ -290,13 +290,13 @@ private fun ServerCard(
             Text(
                 text = server.username.ifEmpty { "—" },
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.sp
+                fontSize = Kasb.Type.micro
             )
             Spacer(Modifier.width(12.dp))
             Text(
                 text = (info?.activeCons ?: 0).toString() + "/" + (info?.maxConnections ?: 0) + " " + stringResource(R.string.connections),
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.sp,
+                fontSize = Kasb.Type.micro,
                 color = if (info?.limitReached == true) Kasb.Gold else Kasb.Mut
             )
         }
@@ -326,7 +326,7 @@ private fun SmallAction(label: String, onClick: () -> Unit, danger: Boolean = fa
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            fontSize = 10.5.sp,
+            fontSize = Kasb.Type.micro,
             color = if (danger) Kasb.Red else Kasb.Txt
         )
     }

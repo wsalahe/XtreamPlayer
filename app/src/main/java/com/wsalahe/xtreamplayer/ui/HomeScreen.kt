@@ -114,7 +114,7 @@ fun HomeScreen(
                         .border(1.5.dp, Color.White.copy(alpha = 0.25f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = Color.White, fontSize = 18.sp)
+                    Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = Color.White, fontSize = Kasb.Type.section)
                 }
                 Box(
                     Modifier
@@ -132,7 +132,7 @@ fun HomeScreen(
                 Text(
                     "$greeting $name",
                     style = MaterialTheme.typography.displayLarge,
-                    fontSize = 23.sp,
+                    fontSize = Kasb.Type.screen,
                     lineHeight = 28.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -141,7 +141,7 @@ fun HomeScreen(
                 Text(
                     stringResource(R.string.app_tagline),
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 12.sp,
+                    fontSize = Kasb.Type.meta,
                     color = Kasb.Mut,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -166,12 +166,12 @@ fun HomeScreen(
                 Text(
                     stringResource(R.string.connected_now),
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 11.sp,
+                    fontSize = Kasb.Type.micro,
                     color = Kasb.Txt,
                     maxLines = 1
                 )
                 Spacer(Modifier.width(3.dp))
-                Text("‹", style = MaterialTheme.typography.labelSmall, fontSize = 12.sp, color = Kasb.Mut)
+                Text("‹", style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.meta, color = Kasb.Mut)
             }
             Spacer(Modifier.width(8.dp))
             Box(
@@ -209,7 +209,7 @@ fun HomeScreen(
                         Text(
                             server?.name ?: "—",
                             style = MaterialTheme.typography.titleMedium,
-                            fontSize = 16.sp,
+                            fontSize = Kasb.Type.card,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -225,26 +225,26 @@ fun HomeScreen(
                     Text(
                         if (info?.limitReached == true) stringResource(R.string.status_unknown) else stringResource(R.string.connected_ok),
                         style = MaterialTheme.typography.labelSmall,
-                        fontSize = 11.5.sp,
+                        fontSize = Kasb.Type.micro,
                         color = Kasb.Mut,
                         maxLines = 1
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionGlyph(Glyph.FAV, Kasb.Teal, Modifier.size(15.dp))
+                        SectionGlyph(Glyph.FAV, Kasb.Amber, Modifier.size(15.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(
                             "${info?.activeCons ?: 0}",
                             style = MaterialTheme.typography.displayLarge,
-                            fontSize = 19.sp,
+                            fontSize = Kasb.Type.section,
                             color = Kasb.Txt
                         )
                     }
                     Text(
                         stringResource(R.string.users_now),
                         style = MaterialTheme.typography.labelSmall,
-                        fontSize = 10.5.sp,
+                        fontSize = Kasb.Type.micro,
                         color = Kasb.Mut
                     )
                 }
@@ -257,9 +257,22 @@ fun HomeScreen(
 
         // ---- hero
         if (hero != null) {
-            HeroBanner(
-                item = hero,
-                onPlay = {
+            HeroCard(
+                title = hero.name,
+                subtitle = hero.plot ?: hero.genre,
+                image = hero.icon,
+                accent = Kasb.Amber,
+                buttonText = stringResource(R.string.watch_now),
+                meta = listOfNotNull(
+                    hero.year,
+                    hero.rating?.takeIf { it != "0" }?.let { "★ $it" },
+                    hero.duration,
+                    hero.genre
+                ).take(3),
+                chip = stringResource(R.string.tag_new),
+                secondaryText = stringResource(R.string.favourites),
+                onSecondary = { vm.toggleFav(hero) },
+                onClick = {
                     if (hero.tab == Tab.SERIES) onOpenSeries(hero) else onPlay(hero, emptyList(), 0)
                 }
             )
@@ -288,13 +301,13 @@ fun HomeScreen(
             StaggeredIn(0, Modifier.weight(1f)) {
                 CategoryTile(
                     stringResource(R.string.live), vm.counts[Tab.LIVE], stringResource(R.string.cap_live),
-                    Kasb.Teal, Glyph.LIVE
+                    Kasb.Amber, Glyph.LIVE
                 ) { onGoTab(ShellTab.LIVE) }
             }
             StaggeredIn(1, Modifier.weight(1f)) {
                 CategoryTile(
                     stringResource(R.string.movies), vm.counts[Tab.MOVIES], stringResource(R.string.cap_movies),
-                    Kasb.Blue, Glyph.MOVIES
+                    Kasb.Copper, Glyph.MOVIES
                 ) { onGoTab(ShellTab.MOVIES) }
             }
         }
@@ -303,13 +316,13 @@ fun HomeScreen(
             StaggeredIn(2, Modifier.weight(1f)) {
                 CategoryTile(
                     stringResource(R.string.series), vm.counts[Tab.SERIES], stringResource(R.string.cap_series),
-                    Kasb.Vio, Glyph.SERIES
+                    Kasb.Sand, Glyph.SERIES
                 ) { onGoTab(ShellTab.SERIES) }
             }
             StaggeredIn(3, Modifier.weight(1f)) {
                 CategoryTile(
                     stringResource(R.string.favourites), vm.favItems.size, stringResource(R.string.cap_fav),
-                    Kasb.Gold, Glyph.FAV
+                    Kasb.Ivory, Glyph.FAV
                 ) {
                     vm.updateFavOnly(true)
                     onGoTab(ShellTab.LIVE)
@@ -323,7 +336,7 @@ fun HomeScreen(
                     stringResource(R.string.downloads),
                     com.wsalahe.xtreamplayer.data.Downloads.tasks.count { it.state == com.wsalahe.xtreamplayer.data.STATE_DONE },
                     stringResource(R.string.downloads_empty_sub),
-                    Kasb.Teal, Glyph.MOST
+                    Kasb.Amber, Glyph.MOST
                 ) { onGoTab(ShellTab.DOWNLOADS) }
             }
             StaggeredIn(5, Modifier.weight(1f)) {
@@ -340,120 +353,15 @@ fun HomeScreen(
 @Composable
 private fun SectionHead(title: String, onSeeAll: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLarge, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Text(title, style = MaterialTheme.typography.titleLarge, fontSize = Kasb.Type.section, fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
         Row(
             Modifier.clickable { onSeeAll() },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(stringResource(R.string.see_all), style = MaterialTheme.typography.labelSmall, fontSize = 12.sp, color = Kasb.Mut)
+            Text(stringResource(R.string.see_all), style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.meta, color = Kasb.Mut)
             Spacer(Modifier.width(3.dp))
-            Text("‹", style = MaterialTheme.typography.labelSmall, fontSize = 13.sp, color = Kasb.Mut)
-        }
-    }
-}
-
-@Composable
-private fun HeroBanner(item: MediaItem, onPlay: () -> Unit) {
-    var shown by remember(item.id) { mutableStateOf(false) }
-    LaunchedEffect(item.id) {
-        delay(90)
-        shown = true
-    }
-    val alpha by animateFloatAsState(if (shown) 1f else 0f, tween(480), label = "heroA")
-    val rise by animateDpAsState(if (shown) 0.dp else 16.dp, tween(480), label = "heroR")
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(210.dp)
-            .padding(top = rise)
-            .graphicsLayer { this.alpha = alpha }
-            .shadow(
-                elevation = 14.dp,
-                shape = RoundedCornerShape(Kasb.R.card),
-                clip = false,
-                ambientColor = Kasb.Vio.copy(alpha = 0.35f),
-                spotColor = Kasb.Vio.copy(alpha = 0.4f)
-            )
-            .clip(RoundedCornerShape(Kasb.R.card))
-    ) {
-        if (item.icon != null) {
-            AsyncImage(
-                model = item.icon,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF1C1B2C), Color(0xFF0A0A12)))))
-        }
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Brush.horizontalGradient(listOf(Kasb.Ink.copy(alpha = 0.92f), Kasb.Ink.copy(alpha = 0.35f), Color.Transparent)))
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Kasb.Ink.copy(alpha = 0.85f))))
-        )
-        Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-            Text(
-                stringResource(R.string.tag_new),
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.5.sp,
-                color = Kasb.Teal
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                item.name,
-                style = MaterialTheme.typography.displayLarge,
-                fontSize = 24.sp,
-                lineHeight = 29.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            val synopsis = item.plot ?: item.genre
-            if (!synopsis.isNullOrBlank()) {
-                Spacer(Modifier.height(5.dp))
-                Text(
-                    synopsis,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
-                    color = Kasb.Txt.copy(alpha = 0.75f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(
-                Modifier
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(Brush.linearGradient(listOf(Kasb.Vio, Kasb.Blue)))
-                    .clickable(onClick = onPlay)
-                    .padding(horizontal = 18.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                PlayGlyph(Modifier.size(11.dp), Color.White)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.watch_now), style = MaterialTheme.typography.labelLarge, fontSize = 13.sp, color = Color.White)
-            }
-        }
-        Row(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            repeat(3) { i ->
-                Box(
-                    Modifier
-                        .size(if (i == 0) 7.dp else 6.dp)
-                        .clip(CircleShape)
-                        .background(if (i == 0) Color.White else Color.White.copy(alpha = 0.35f))
-                )
-            }
+            Text("‹", style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.body, color = Kasb.Mut)
         }
     }
 }
@@ -486,113 +394,98 @@ private fun CategoryTile(
                 SectionGlyph(glyph, accent, Modifier.size(22.dp))
             }
             Spacer(Modifier.weight(1f))
-            Text("‹", style = MaterialTheme.typography.titleLarge, color = Kasb.Mut.copy(alpha = 0.7f), fontSize = 18.sp)
+            Text("‹", style = MaterialTheme.typography.titleLarge, color = Kasb.Mut.copy(alpha = 0.7f), fontSize = Kasb.Type.section)
         }
         Spacer(Modifier.weight(1f))
         Text(
             text = count?.toString() ?: "—",
             style = MaterialTheme.typography.displayLarge,
-            fontSize = 23.sp,
+            fontSize = Kasb.Type.screen,
             fontWeight = FontWeight.Bold,
             color = accent,
             maxLines = 1
         )
         Spacer(Modifier.height(2.dp))
-        Text(name, style = MaterialTheme.typography.titleMedium, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, style = MaterialTheme.typography.titleMedium, fontSize = Kasb.Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(2.dp))
-        Text(caption, style = MaterialTheme.typography.labelSmall, fontSize = 10.5.sp, color = Kasb.Mut, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(caption, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Kasb.Mut, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
 private fun ContinueCard(entry: HistoryEntry, onResume: () -> Unit, onRestart: () -> Unit) {
     val remaining = ((entry.durationMs - entry.positionMs) / 60000L).coerceAtLeast(0).toInt()
-    Box(
+    Column(
         Modifier
-            .width(300.dp)
-            .height(132.dp)
-            .clip(RoundedCornerShape(Kasb.R.card))
-            .background(Color(0xFF101018))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(Kasb.R.card))
+            .width(268.dp)
             .clickable(onClick = onResume)
     ) {
-        if (entry.icon != null) {
-            AsyncImage(
-                model = entry.icon,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
         Box(
             Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(Kasb.Ink.copy(alpha = 0.95f), Kasb.Ink.copy(alpha = 0.55f), Color.Transparent)
-                    )
-                )
-        )
-        Box(
-            Modifier
-                .align(Alignment.BottomStart)
-                .padding(10.dp)
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.16f))
-                .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
-                .clickable(onClick = onResume),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .height(150.dp)
+                .clip(RoundedCornerShape(Kasb.R.card))
+                .background(Color(0xFF131318))
         ) {
-            PlayGlyph(Modifier.size(11.dp), Color.White)
-        }
-        Column(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .padding(12.dp)
-                .width(190.dp),
-            horizontalAlignment = Alignment.End
-        ) {
-            Text(
-                entry.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontSize = 14.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (entry.episodeTitle != null) {
-                Text(
-                    entry.episodeTitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 10.5.sp,
-                    color = Kasb.Mut,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+            if (entry.icon != null) {
+                AsyncImage(
+                    model = entry.icon,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
-            Spacer(Modifier.height(7.dp))
             Box(
                 Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))
+                        )
+                    )
+            )
+            Box(
+                Modifier
+                    .align(Alignment.Center)
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.42f))
+                    .border(1.dp, Color.White.copy(alpha = 0.45f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                PlayGlyph(Modifier.size(13.dp), Color.White)
+            }
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(10.dp)
+                    .fillMaxWidth(0.9f)
                     .height(3.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(Color.White.copy(alpha = 0.18f))
+                    .background(Color.White.copy(alpha = 0.22f))
             ) {
                 Box(
                     Modifier
                         .fillMaxWidth(entry.progress.coerceIn(0f, 1f))
                         .height(3.dp)
-                        .background(Brush.horizontalGradient(listOf(Kasb.Vio, Kasb.Blue)))
+                        .background(Brush.horizontalGradient(listOf(Kasb.Copper, Kasb.Amber)))
                 )
             }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(R.string.remaining_min, remaining),
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.5.sp,
-                color = Kasb.Mut
-            )
         }
+        Spacer(Modifier.height(8.dp))
+        Text(entry.name, style = MaterialTheme.typography.titleMedium, fontSize = Kasb.Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(2.dp))
+        Text(
+            buildString {
+                entry.episodeTitle?.let { append(it).append(" · ") }
+                append(stringResource(R.string.remaining_min, remaining))
+            },
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = Kasb.Type.micro,
+            color = Kasb.Mut,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

@@ -1,7 +1,12 @@
 package com.wsalahe.xtreamplayer.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -11,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -24,6 +30,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,42 +59,56 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.wsalahe.xtreamplayer.data.MediaItem
 import kotlinx.coroutines.delay
+import kotlin.random.Random
 
 /**
- * The base every screen sits on: near-black, with two soft ambient glows that give the
- * interface a light source instead of a flat panel.
+ * Cinema Noir backdrop: charcoal, one warm light from the top right, and a fine grain so the
+ * surface reads as film rather than as a flat panel.
  */
 @Composable
-fun Aurora(modifier: Modifier = Modifier, accent: Color = Kasb.Vio, content: @Composable BoxScope.() -> Unit) {
+fun Aurora(modifier: Modifier = Modifier, accent: Color = Kasb.Amber, content: @Composable BoxScope.() -> Unit) {
     Box(modifier.fillMaxSize().background(Kasb.Ink)) {
         Canvas(Modifier.fillMaxSize()) {
             drawRect(
                 Brush.radialGradient(
-                    colors = listOf(accent.copy(alpha = 0.26f), Color.Transparent),
-                    center = Offset(size.width * 0.82f, -size.height * 0.02f),
-                    radius = size.width * 1.05f
+                    colors = listOf(accent.copy(alpha = 0.20f), Color.Transparent),
+                    center = Offset(size.width * 0.88f, -size.height * 0.04f),
+                    radius = size.width * 1.15f
                 )
             )
             drawRect(
                 Brush.radialGradient(
-                    colors = listOf(Kasb.Blue.copy(alpha = 0.14f), Color.Transparent),
-                    center = Offset(size.width * 0.05f, size.height * 0.45f),
-                    radius = size.width * 1.25f
+                    colors = listOf(Kasb.Copper.copy(alpha = 0.10f), Color.Transparent),
+                    center = Offset(size.width * 0.02f, size.height * 0.62f),
+                    radius = size.width * 1.1f
                 )
             )
             drawRect(
                 Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Kasb.Ink.copy(alpha = 0.85f)),
-                    startY = size.height * 0.55f,
+                    colors = listOf(Color.Transparent, Kasb.Ink.copy(alpha = 0.9f)),
+                    startY = size.height * 0.5f,
                     endY = size.height
                 )
             )
+            // film grain: a fixed, seeded scatter so it never shimmers between frames
+            val rnd = Random(7)
+            val dots = (size.width * size.height / 2600).toInt().coerceAtMost(2200)
+            repeat(dots) {
+                val x = rnd.nextFloat() * size.width
+                val y = rnd.nextFloat() * size.height
+                val a = 0.012f + rnd.nextFloat() * 0.03f
+                drawCircle(
+                    color = if (rnd.nextBoolean()) Color.White.copy(alpha = a) else Color.Black.copy(alpha = a * 1.6f),
+                    radius = 0.7f + rnd.nextFloat() * 0.9f,
+                    center = Offset(x, y)
+                )
+            }
         }
         content()
     }
 }
 
-/** Glass surface: translucent body, a lit top edge, and the section's own glow. */
+/** Noir surface: charcoal body, a warm hairline along the top edge, a warm shadow under it. */
 @Composable
 fun Glass(
     modifier: Modifier = Modifier,
@@ -103,55 +124,46 @@ fun Glass(
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.975f else 1f,
         animationSpec = spring(dampingRatio = 0.5f, stiffness = 900f),
-        label = "glassScale"
+        label = "cardScale"
     )
     val lift by animateDpAsState(
-        targetValue = if (pressed) 1.dp else Kasb.Elev.rest,
+        targetValue = if (pressed) Kasb.Elev.pressed else Kasb.Elev.rest,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = 650f),
-        label = "glassLift"
+        label = "cardLift"
     )
     val shape = RoundedCornerShape(radius)
-    val glow = accent ?: Kasb.Vio
+    val glow = accent ?: Kasb.Amber
     Box(
         modifier
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
-            .shadow(lift, shape, clip = false, ambientColor = glow.copy(alpha = 0.35f), spotColor = glow.copy(alpha = 0.4f))
+            .shadow(lift, shape, clip = false, ambientColor = Color(0x66E8A33D), spotColor = glow.copy(alpha = 0.35f))
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
                 .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFF171722), Color(0xFF0E0E16))
-                    )
+                    Brush.verticalGradient(listOf(Color(0xFF15151A), Color(0xFF0C0C0F)))
                 )
                 .drawBehind {
                     if (accent != null) {
                         drawRect(
                             Brush.radialGradient(
-                                colors = listOf(accent.copy(alpha = 0.20f), Color.Transparent),
-                                center = Offset(size.width * 0.85f, 0f),
-                                radius = size.width * 1.1f
+                                colors = listOf(accent.copy(alpha = 0.16f), Color.Transparent),
+                                center = Offset(size.width * 0.9f, 0f),
+                                radius = size.width * 0.95f
                             )
                         )
                     }
-                    drawRect(
-                        Brush.verticalGradient(
-                            colors = listOf(Color.White.copy(alpha = 0.05f), Color.Transparent),
-                            startY = 0f,
-                            endY = size.height * 0.5f
-                        )
-                    )
                 }
                 .border(
                     width = if (focused) 2.dp else 1.dp,
-                    brush = if (focused) Brush.verticalGradient(listOf(Kasb.Teal, Kasb.Teal))
+                    brush = if (focused) Brush.verticalGradient(listOf(Kasb.Amber, Kasb.Amber))
                     else Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.03f), Color.Transparent)
+                        listOf(Color(0x40FFF1DC), Color(0x10FFF1DC), Color(0x08FFF1DC))
                     ),
                     shape = shape
                 )
@@ -172,7 +184,7 @@ fun SectionHeading(title: String, action: String? = null, onAction: (() -> Unit)
         Text(
             title,
             style = MaterialTheme.typography.titleLarge,
-            fontSize = 19.sp,
+            fontSize = Kasb.Type.section,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f)
         )
@@ -180,15 +192,44 @@ fun SectionHeading(title: String, action: String? = null, onAction: (() -> Unit)
             Text(
                 text = action,
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 12.sp,
-                color = Kasb.Teal,
+                fontSize = Kasb.Type.meta,
+                color = Kasb.Amber,
                 modifier = Modifier.then(if (onAction != null) Modifier.clickable { onAction() } else Modifier)
             )
         }
     }
 }
 
-/** Hero: the one big thing on the home screen, fading in behind its title. */
+/** Shimmer placeholder while provider art loads. */
+@Composable
+fun Shimmer(modifier: Modifier = Modifier, radius: Dp = Kasb.R.inner) {
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val x by transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 2f,
+        animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart),
+        label = "shimmerX"
+    )
+    Box(
+        modifier
+            .clip(RoundedCornerShape(radius))
+            .background(Color(0xFF14141A))
+            .drawBehind {
+                drawRect(
+                    Brush.linearGradient(
+                        colors = listOf(Color.Transparent, Color(0x14FFF1DC), Color.Transparent),
+                        start = Offset(size.width * (x - 0.4f), 0f),
+                        end = Offset(size.width * (x + 0.4f), size.height)
+                    )
+                )
+            }
+    )
+}
+
+/**
+ * Hero: full-bleed art, multi-stop scrim, editorial chip, meta row, one amber pill and one glass
+ * action, capsule indicators.
+ */
 @Composable
 fun HeroCard(
     title: String,
@@ -197,79 +238,152 @@ fun HeroCard(
     accent: Color,
     buttonText: String,
     modifier: Modifier = Modifier,
+    meta: List<String> = emptyList(),
+    chip: String? = null,
+    secondaryText: String? = null,
+    onSecondary: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        delay(120)
+    var loaded by remember(image) { mutableStateOf(image == null) }
+    LaunchedEffect(image) {
+        delay(90)
         shown = true
     }
     val alpha by animateFloatAsState(if (shown) 1f else 0f, tween(520), label = "heroAlpha")
-    val rise by animateDpAsState(if (shown) 0.dp else 18.dp, tween(520), label = "heroRise")
+    val rise by animateDpAsState(if (shown) 0.dp else 16.dp, tween(520), label = "heroRise")
     Box(
         modifier
             .fillMaxWidth()
-            .height(196.dp)
-            .graphicsLayer { this.alpha = alpha }
+            .height(340.dp)
             .padding(top = rise)
-            .shadow(14.dp, RoundedCornerShape(Kasb.R.card), clip = false, ambientColor = accent.copy(alpha = 0.4f), spotColor = accent.copy(alpha = 0.45f))
+            .graphicsLayer { this.alpha = alpha }
+            .shadow(16.dp, RoundedCornerShape(Kasb.R.card), clip = false, ambientColor = Color(0x55E8A33D), spotColor = Color(0x40C9772E))
             .clip(RoundedCornerShape(Kasb.R.card))
             .clickable(onClick = onClick)
     ) {
+        if (image != null && !loaded) {
+            Shimmer(Modifier.fillMaxSize(), Kasb.R.card)
+        }
         if (image != null) {
             AsyncImage(
                 model = image,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                onSuccess = { loaded = true },
+                onError = { loaded = true },
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF1B1B2A), Color(0xFF0B0B12)))))
+            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF1A1712), Color(0xFF0A0A0C)))))
         }
+        // multi-stop scrim: nothing at the top, solid at the bottom
         Box(
             Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color.Transparent, Kasb.Ink.copy(alpha = 0.55f), Kasb.Ink.copy(alpha = 0.95f))
+                        0f to Color.Transparent,
+                        0.42f to Kasb.Ink.copy(alpha = 0.25f),
+                        0.68f to Kasb.Ink.copy(alpha = 0.72f),
+                        1f to Kasb.Ink.copy(alpha = 0.98f)
                     )
                 )
         )
-        Column(
+        Box(
             Modifier
-                .align(Alignment.BottomStart)
-                .padding(16.dp)
-        ) {
+                .fillMaxSize()
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(Kasb.Ink.copy(alpha = 0.55f), Color.Transparent)
+                    )
+                )
+        )
+        Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
+            if (chip != null) {
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(Kasb.Ivory.copy(alpha = 0.14f))
+                        .border(1.dp, Kasb.Ivory.copy(alpha = 0.22f), RoundedCornerShape(9.dp))
+                        .padding(horizontal = 9.dp, vertical = 3.dp)
+                ) {
+                    Text(chip, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Kasb.Ivory)
+                }
+                Spacer(Modifier.height(10.dp))
+            }
             Text(
                 title,
                 style = MaterialTheme.typography.displayLarge,
-                fontSize = 24.sp,
+                fontSize = Kasb.Type.display,
+                lineHeight = 36.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            if (subtitle != null) {
-                Spacer(Modifier.height(4.dp))
-                Text(subtitle, style = MaterialTheme.typography.labelSmall, fontSize = 12.sp, color = Kasb.Mut, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Spacer(Modifier.height(10.dp))
-            Box(
-                Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Brush.linearGradient(listOf(Kasb.Vio, Kasb.Blue)))
-                    .padding(horizontal = 16.dp, vertical = 9.dp)
-            ) {
+            if (meta.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PlayGlyph(Modifier.size(12.dp), Color.White)
-                    Spacer(Modifier.width(8.dp))
-                    Text(buttonText, style = MaterialTheme.typography.labelLarge, fontSize = 13.sp, color = Color.White)
+                    meta.forEachIndexed { i, m ->
+                        if (i > 0) {
+                            Text(" · ", style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.meta, color = Kasb.Mut)
+                        }
+                        Text(m, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.meta, color = Kasb.Ivory.copy(alpha = 0.85f))
+                    }
                 }
+            } else if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(subtitle, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.meta, color = Kasb.Mut, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(Brush.linearGradient(listOf(Kasb.Copper, Kasb.Amber)))
+                        .clickable(onClick = onClick)
+                        .padding(horizontal = 20.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    PlayGlyph(Modifier.size(12.dp), Kasb.Ink)
+                    Spacer(Modifier.width(9.dp))
+                    Text(buttonText, style = MaterialTheme.typography.labelLarge, fontSize = Kasb.Type.body, color = Kasb.Ink)
+                }
+                if (secondaryText != null && onSecondary != null) {
+                    Spacer(Modifier.width(10.dp))
+                    Box(
+                        Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.10f))
+                            .border(1.dp, Color.White.copy(alpha = 0.22f), CircleShape)
+                            .clickable(onClick = onSecondary),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("+", style = MaterialTheme.typography.titleLarge, fontSize = Kasb.Type.section, color = Kasb.Ivory)
+                    }
+                }
+            }
+        }
+        Row(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            repeat(4) { i ->
+                Box(
+                    Modifier
+                        .size(width = if (i == 0) 20.dp else 6.dp, height = 6.dp)
+                        .clip(CircleShape)
+                        .background(if (i == 0) Kasb.Amber else Color.White.copy(alpha = 0.28f))
+                )
             }
         }
     }
 }
 
-/** Poster card: big art, lifts and glows on press, name on one line under it. */
+/** Poster card: art bleeding to the edges, title and meta beneath it, press physics. */
 @Composable
 fun PosterCard(
     item: MediaItem,
@@ -283,10 +397,11 @@ fun PosterCard(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
+        targetValue = if (pressed) 0.97f else 1f,
         animationSpec = spring(dampingRatio = 0.45f, stiffness = 900f),
         label = "posterScale"
     )
+    var loaded by remember(item.icon) { mutableStateOf(false) }
     Column(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
@@ -295,23 +410,27 @@ fun PosterCard(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(196.dp)
+                .height(210.dp)
                 .shadow(
                     if (pressed) 2.dp else 10.dp,
-                    RoundedCornerShape(Kasb.R.inner),
+                    RoundedCornerShape(Kasb.R.card),
                     clip = false,
-                    ambientColor = accent.copy(alpha = 0.35f),
-                    spotColor = accent.copy(alpha = 0.4f)
+                    ambientColor = Color(0x44E8A33D),
+                    spotColor = accent.copy(alpha = 0.3f)
                 )
-                .clip(RoundedCornerShape(Kasb.R.inner))
-                .background(Brush.linearGradient(listOf(Color(0xFF191926), Color(0xFF0C0C12))))
-                .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(Kasb.R.inner))
+                .clip(RoundedCornerShape(Kasb.R.card))
+                .background(Color(0xFF131318))
         ) {
+            if (item.icon != null && !loaded) {
+                Shimmer(Modifier.fillMaxSize(), Kasb.R.card)
+            }
             if (item.icon != null) {
                 AsyncImage(
                     model = item.icon,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
+                    onSuccess = { loaded = true },
+                    onError = { loaded = true },
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
@@ -319,45 +438,60 @@ fun PosterCard(
                     Text(item.name.take(2), style = MaterialTheme.typography.titleLarge, color = Kasb.Mut)
                 }
             }
+            // inner shadow so the art sits inside the frame rather than on it
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Black.copy(alpha = 0.18f), Color.Transparent, Color.Black.copy(alpha = 0.28f))
+                        )
+                    )
+            )
             if (showNumber && item.num > 0) {
                 Box(
                     Modifier
                         .align(Alignment.TopStart)
-                        .padding(8.dp)
+                        .padding(9.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color.Black.copy(alpha = 0.55f))
+                        .background(Color.Black.copy(alpha = 0.6f))
                         .padding(horizontal = 7.dp, vertical = 2.dp)
                 ) {
-                    Text("${item.num}", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = Kasb.Teal)
+                    Text("${item.num}", style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Kasb.Amber)
                 }
             }
             if (onFavToggle != null || isFav) {
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .size(24.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.Black.copy(alpha = if (isFav) 0.55f else 0.35f))
+                        .padding(9.dp)
+                        .size(26.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(Color.Black.copy(alpha = if (isFav) 0.55f else 0.32f))
                         .then(if (onFavToggle != null) Modifier.clickable { onFavToggle() } else Modifier),
                     contentAlignment = Alignment.Center
                 ) {
                     SectionGlyph(
                         Glyph.FAV,
-                        if (isFav) Kasb.Gold else Color.White.copy(alpha = 0.55f),
+                        if (isFav) Kasb.Amber else Color.White.copy(alpha = 0.6f),
                         Modifier.size(13.dp)
                     )
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(9.dp))
         Text(
             item.name,
             style = MaterialTheme.typography.labelLarge,
-            fontSize = 12.5.sp,
+            fontSize = Kasb.Type.body,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        val meta = listOfNotNull(item.year, item.rating?.takeIf { it != "0" }?.let { "★ $it" }).joinToString(" · ")
+        if (meta.isNotEmpty()) {
+            Spacer(Modifier.height(2.dp))
+            Text(meta, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Kasb.Mut, maxLines = 1)
+        }
     }
 }
 
@@ -374,18 +508,18 @@ fun StaggeredIn(index: Int, modifier: Modifier = Modifier, content: @Composable 
     Box(modifier.graphicsLayer { this.alpha = alpha }.padding(top = rise)) { content() }
 }
 
-/** The splash mark: the app's signature, drawn from the generated icon direction. */
+/** The splash mark: the play mark from the icon, in amber. */
 @Composable
 fun SplashMark(modifier: Modifier = Modifier) {
     var grow by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { grow = true }
-    val scale by animateFloatAsState(if (grow) 1f else 0.82f, spring(dampingRatio = 0.6f, stiffness = 320f), label = "markScale")
-    val alpha by animateFloatAsState(if (grow) 1f else 0f, tween(420), label = "markAlpha")
+    val scale by animateFloatAsState(if (grow) 1f else 0.84f, spring(dampingRatio = 0.6f, stiffness = 320f), label = "markScale")
+    val alpha by animateFloatAsState(if (grow) 1f else 0f, tween(460), label = "markAlpha")
     Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale; this.alpha = alpha }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             drawCircle(
                 Brush.radialGradient(
-                    colors = listOf(Kasb.Vio.copy(alpha = 0.55f), Color.Transparent),
+                    colors = listOf(Kasb.Amber.copy(alpha = 0.45f), Color.Transparent),
                     center = center,
                     radius = size.minDimension * 0.62f
                 ),
@@ -393,7 +527,7 @@ fun SplashMark(modifier: Modifier = Modifier) {
                 center = center
             )
         }
-        SectionGlyph(Glyph.LIVE, Color.White, Modifier.size(54.dp))
+        SectionGlyph(Glyph.LIVE, Kasb.Amber, Modifier.size(54.dp))
     }
 }
 
@@ -408,7 +542,7 @@ fun SplashOverlay(onDone: () -> Unit) {
         delay(440)
         onDone()
     }
-    Aurora(accent = Kasb.Vio) {
+    Aurora(accent = Kasb.Amber) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -421,11 +555,11 @@ fun SplashOverlay(onDone: () -> Unit) {
                 Text(
                     stringResource(com.wsalahe.xtreamplayer.R.string.app_name),
                     style = MaterialTheme.typography.displayLarge,
-                    fontSize = 24.sp,
+                    fontSize = Kasb.Type.screen,
                     color = Kasb.Txt
                 )
                 Spacer(Modifier.height(4.dp))
-                Text(stringResource(com.wsalahe.xtreamplayer.R.string.app_tagline), style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, color = Kasb.Mut)
+                Text(stringResource(com.wsalahe.xtreamplayer.R.string.app_tagline), style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Kasb.Mut)
             }
         }
     }

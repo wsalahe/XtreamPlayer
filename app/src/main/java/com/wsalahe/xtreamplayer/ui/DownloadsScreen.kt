@@ -64,13 +64,13 @@ fun DownloadsScreen(vm: com.wsalahe.xtreamplayer.AppVm, onPlayFile: (DownloadTas
                 Spacer(Modifier.width(12.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.downloads), style = MaterialTheme.typography.displayLarge, fontSize = 26.sp)
+                Text(stringResource(R.string.downloads), style = MaterialTheme.typography.displayLarge, fontSize = Kasb.Type.screen)
                 Spacer(Modifier.height(2.dp))
                 Text(
                     if (tasks.isEmpty()) stringResource(R.string.downloads_empty_sub)
                     else "${tasks.count { it.state == STATE_DONE }} · " + humanSize(totalBytes),
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 12.sp,
+                    fontSize = Kasb.Type.meta,
                     color = Kasb.Mut
                 )
             }
@@ -95,7 +95,7 @@ fun DownloadsScreen(vm: com.wsalahe.xtreamplayer.AppVm, onPlayFile: (DownloadTas
                     Text(
                         stringResource(R.string.downloads_empty_sub),
                         style = MaterialTheme.typography.bodyMedium,
-                        fontSize = 13.sp,
+                        fontSize = Kasb.Type.body,
                         color = Kasb.Mut
                     )
                 }
@@ -127,7 +127,7 @@ private fun DownloadRow(
     onResume: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Glass(accent = if (task.state == STATE_DONE) Kasb.Teal else Kasb.Vio, padding = PaddingValues(10.dp)) {
+    Glass(accent = if (task.state == STATE_DONE) Kasb.Amber else Kasb.Vio, padding = PaddingValues(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
@@ -146,7 +146,7 @@ private fun DownloadRow(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(task.name, style = MaterialTheme.typography.labelLarge, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(task.name, style = MaterialTheme.typography.labelLarge, fontSize = Kasb.Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -155,13 +155,13 @@ private fun DownloadRow(
                             .background(Kasb.Vio.copy(alpha = 0.18f))
                             .padding(horizontal = 6.dp, vertical = 1.dp)
                     ) {
-                        Text(task.quality, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = Kasb.Vio)
+                        Text(task.quality, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Kasb.Vio)
                     }
                     Spacer(Modifier.width(6.dp))
                     Text(
                         humanSize(if (task.state == STATE_DONE) task.bytes else task.totalBytes),
                         style = MaterialTheme.typography.labelSmall,
-                        fontSize = 10.5.sp,
+                        fontSize = Kasb.Type.micro,
                         color = Kasb.Mut
                     )
                 }
@@ -189,9 +189,9 @@ private fun DownloadRow(
                         else -> "${(task.progress * 100).toInt()}%"
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 10.5.sp,
+                    fontSize = Kasb.Type.micro,
                     color = when (task.state) {
-                        STATE_DONE -> Kasb.Teal
+                        STATE_DONE -> Kasb.Amber
                         STATE_FAILED -> Kasb.Red
                         else -> Kasb.Mut
                     }
@@ -203,12 +203,12 @@ private fun DownloadRow(
                     Modifier
                         .size(38.dp)
                         .clip(RoundedCornerShape(13.dp))
-                        .background(if (task.state == STATE_DONE) Kasb.Teal.copy(alpha = 0.16f) else Kasb.Vio.copy(alpha = 0.16f))
+                        .background(if (task.state == STATE_DONE) Kasb.Amber.copy(alpha = 0.16f) else Kasb.Vio.copy(alpha = 0.16f))
                         .clickable { if (task.state == STATE_DONE) onPlay() else if (task.state == STATE_RUNNING) onPause() else onResume() },
                     contentAlignment = Alignment.Center
                 ) {
                     when (task.state) {
-                        STATE_DONE -> PlayGlyph(Modifier.size(12.dp), Kasb.Teal)
+                        STATE_DONE -> PlayGlyph(Modifier.size(12.dp), Kasb.Amber)
                         STATE_RUNNING -> PauseGlyph(Modifier.size(11.dp), Kasb.Vio)
                         else -> PlayGlyph(Modifier.size(12.dp), Kasb.Vio)
                     }
@@ -222,7 +222,7 @@ private fun DownloadRow(
                         .clickable { onDelete() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("✕", style = MaterialTheme.typography.labelLarge, fontSize = 13.sp, color = Kasb.Mut)
+                    Text("✕", style = MaterialTheme.typography.labelLarge, fontSize = Kasb.Type.body, color = Kasb.Mut)
                 }
             }
         }

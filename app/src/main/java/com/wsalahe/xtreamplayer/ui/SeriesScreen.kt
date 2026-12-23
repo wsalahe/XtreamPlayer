@@ -148,11 +148,11 @@ private fun EpisodeRow(ep: Episode, onClick: () -> Unit) {
                 .background(Kasb.AccentSoft),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Kasb.Teal, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Kasb.Amber, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text("${ep.number}. ${ep.title}", style = MaterialTheme.typography.labelLarge, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${ep.number}. ${ep.title}", style = MaterialTheme.typography.labelLarge, fontSize = Kasb.Type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         GhostButton(text = stringResource(R.string.play), modifier = Modifier.width(84.dp), onClick = onClick)
     }

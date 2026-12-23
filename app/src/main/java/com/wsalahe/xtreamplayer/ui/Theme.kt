@@ -17,29 +17,34 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object Kasb {
-    // base: deeper than before, so the glass surfaces have something to sit on
-    val Ink = Color(0xFF050507)
-    val Ink2 = Color(0xFF0A0A10)
-    val Card = Color(0xFF12121B)
-    val Card2 = Color(0xFF171722)
-    val Line = Color(0xFF24242F)
-    val Txt = Color(0xFFF7F7FA)
-    val Mut = Color(0xFF8E8EA0)
-    // one saturated accent per section
-    val Vio = Color(0xFF7C5CFF)
-    val Blue = Color(0xFF3B82F6)
-    val Teal = Color(0xFF2FE3C4)
-    val Red = Color(0xFFFF6B6B)
-    val Gold = Color(0xFFF5B93B)
+    // Cinema Noir: charcoal base, one warm family (amber, copper, sand, ivory), nothing else.
+    val Ink = Color(0xFF08080A)
+    val Ink2 = Color(0xFF0C0C0E)
+    val Card = Color(0xFF101013)
+    val Card2 = Color(0xFF16161A)
+    val Line = Color(0xFF26262A)
+    val Txt = Color(0xFFF7F3EC)
+    val Mut = Color(0xFF8C857C)
 
-    /** Radii: every surface uses one of these three. */
+    val Amber = Color(0xFFE8A33D)
+    val Copper = Color(0xFFC9772E)
+    val Sand = Color(0xFFE3CFA8)
+    val Ivory = Color(0xFFF5EFE6)
+    val Clay = Color(0xFFD9694C)
+
+    // kept as the section names the rest of the app uses
+    val Vio = Amber
+    val Blue = Copper
+    val Teal = Sand
+    val Red = Clay
+    val Gold = Color(0xFFF2C15C)
+
     object R {
-        val card = 24.dp
+        val card = 22.dp
         val inner = 16.dp
         val chip = 12.dp
     }
 
-    /** Spacing: 8-point rhythm. */
     object Space {
         val xs = 4.dp
         val s = 8.dp
@@ -51,13 +56,25 @@ object Kasb {
     }
 
     object Elev {
-        val rest = 6.dp
+        val rest = 8.dp
         val pressed = 1.dp
-        val sheet = 14.dp
+        val sheet = 16.dp
     }
 
-    val Accent = Brush.linearGradient(listOf(Vio, Blue))
-    val AccentSoft = Brush.linearGradient(listOf(Vio.copy(alpha = 0.22f), Blue.copy(alpha = 0.14f)))
+    /** One scale, one weight per role. Nothing else is allowed to set a size. */
+    object Type {
+        val display = 30.sp      // hero title, splash
+        val screen = 26.sp       // screen title
+        val section = 21.sp      // section heading
+        val card = 15.sp         // card title
+        val body = 14.sp         // paragraphs
+        val meta = 12.sp         // meta rows, captions
+        val micro = 11.sp        // chips, badges
+        val button = 14.sp
+    }
+
+    val Accent = Brush.linearGradient(listOf(Copper, Amber))
+    val AccentSoft = Brush.linearGradient(listOf(Amber.copy(alpha = 0.20f), Copper.copy(alpha = 0.10f)))
 }
 
 private val Cairo = FontFamily(
@@ -69,20 +86,20 @@ private val Cairo = FontFamily(
 )
 
 private val typography = Typography(
-    displayLarge = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.4).sp, color = Kasb.Txt),
-    headlineMedium = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp, color = Kasb.Txt),
-    titleLarge = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp, color = Kasb.Txt),
-    titleMedium = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 22.sp, color = Kasb.Txt),
-    bodyLarge = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp, color = Kasb.Txt),
-    bodyMedium = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp, color = Kasb.Mut),
-    labelLarge = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Kasb.Txt),
-    labelSmall = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Normal, fontSize = 12.sp, color = Kasb.Mut)
+    displayLarge = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = Kasb.Type.display, lineHeight = 40.sp, letterSpacing = 0.sp, fontFeatureSettings = "tnum", color = Kasb.Txt),
+    headlineMedium = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = Kasb.Type.screen, lineHeight = 36.sp, letterSpacing = 0.sp, color = Kasb.Txt),
+    titleLarge = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = Kasb.Type.section, lineHeight = 30.sp, color = Kasb.Txt),
+    titleMedium = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = Kasb.Type.card, lineHeight = 23.sp, color = Kasb.Txt),
+    bodyLarge = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Normal, fontSize = Kasb.Type.card, lineHeight = 22.sp, color = Kasb.Txt),
+    bodyMedium = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Normal, fontSize = Kasb.Type.body, lineHeight = 23.sp, color = Kasb.Mut),
+    labelLarge = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = Kasb.Type.body, color = Kasb.Txt),
+    labelSmall = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Normal, fontSize = Kasb.Type.meta, lineHeight = 18.sp, color = Kasb.Mut)
 )
 
 private val colors = darkColorScheme(
     primary = Kasb.Blue,
     onPrimary = Color.White,
-    secondary = Kasb.Teal,
+    secondary = Kasb.Amber,
     onSecondary = Kasb.Ink,
     background = Kasb.Ink,
     onBackground = Kasb.Txt,

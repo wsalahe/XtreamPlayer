@@ -329,16 +329,16 @@ fun PlayerScreen(
                         Text(
                             text = if (currentEp != null) "${current.name} · ${currentEp!!.title}" else current.name,
                             style = MaterialTheme.typography.titleLarge,
-                            fontSize = 16.sp,
+                            fontSize = Kasb.Type.card,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         val sub = when {
-                            currentEp != null -> "S${currentEp!!.season} E${currentEp!!.number}"
-                            isLive && current.num > 0 -> "CH ${current.num}"
+                            currentEp != null -> "الموسم ${currentEp!!.season} · الحلقة ${currentEp!!.number}"
+                            isLive && current.num > 0 -> "قناة ${current.num}"
                             else -> server.name
                         }
-                        Text(sub, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp)
+                        Text(sub, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro)
                     }
                 }
 
@@ -351,12 +351,12 @@ fun PlayerScreen(
                 ) {
                     if (isLive && queue.isNotEmpty()) {
                         RoundIconButton(size = 46, onClick = { playAt(index - 1) }) {
-                            Text("⏮", color = Color.White, fontSize = 16.sp)
+                            Text("⏮", color = Color.White, fontSize = Kasb.Type.card)
                         }
                         Spacer(Modifier.width(20.dp))
                     } else if (!isLive) {
                         RoundIconButton(size = 46, onClick = { seekBy(-10000) }) {
-                            Text("-10", color = Color.White, fontSize = 13.sp)
+                            Text("-10", color = Color.White, fontSize = Kasb.Type.body)
                         }
                         Spacer(Modifier.width(20.dp))
                     }
@@ -368,12 +368,12 @@ fun PlayerScreen(
                     if (isLive && queue.isNotEmpty()) {
                         Spacer(Modifier.width(20.dp))
                         RoundIconButton(size = 46, onClick = { playAt(index + 1) }) {
-                            Text("⏭", color = Color.White, fontSize = 16.sp)
+                            Text("⏭", color = Color.White, fontSize = Kasb.Type.card)
                         }
                     } else if (!isLive) {
                         Spacer(Modifier.width(20.dp))
                         RoundIconButton(size = 46, onClick = { seekBy(10000) }) {
-                            Text("+10", color = Color.White, fontSize = 13.sp)
+                            Text("+10", color = Color.White, fontSize = Kasb.Type.body)
                         }
                     }
                 }
@@ -392,7 +392,7 @@ fun PlayerScreen(
                 ) {
                     if (!isLive && duration > 0) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(fmtTime(position), style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, color = Color.White)
+                            Text(fmtTime(position), style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Color.White)
                             Slider(
                                 value = position.toFloat().coerceIn(0f, duration.toFloat()),
                                 onValueChange = { exo.seekTo(it.toLong()); poke() },
@@ -404,7 +404,7 @@ fun PlayerScreen(
                                 ),
                                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
                             )
-                            Text(fmtTime(duration), style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, color = Color.White)
+                            Text(fmtTime(duration), style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Color.White)
                         }
                     }
                     Row(
@@ -413,7 +413,7 @@ fun PlayerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (isLive) {
-                            Text(stringResource(R.string.live), style = MaterialTheme.typography.labelSmall, color = Kasb.Teal, fontSize = 11.sp)
+                            Text(stringResource(R.string.live), style = MaterialTheme.typography.labelSmall, color = Kasb.Amber, fontSize = Kasb.Type.micro)
                             Spacer(Modifier.weight(1f))
                         } else {
                             Spacer(Modifier.weight(1f))
@@ -504,7 +504,7 @@ fun PlayerScreen(
             },
             confirmButton = {
                 TextButton(onClick = { dialog = 0 }) {
-                    Text(stringResource(R.string.close), color = Kasb.Teal)
+                    Text(stringResource(R.string.close), color = Kasb.Amber)
                 }
             }
         )
