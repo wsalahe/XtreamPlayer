@@ -140,6 +140,22 @@ def main():
         cmd_texts(root)
     elif cmd == "find":
         cmd_find(root, sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 0)
+    elif cmd == "findlast":
+        if root is None:
+            return
+        hits = []
+        want = sys.argv[3].strip().lower()
+        for node in root.iter("node"):
+            b = box(node)
+            if not b:
+                continue
+            text = (node.get("text") or "").strip().lower()
+            desc = (node.get("content-desc") or "").strip().lower()
+            if text == want or desc == want:
+                hits.append(b)
+        if hits:
+            b = max(hits, key=lambda r: r[1])
+            print("%d %d" % ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
     elif cmd == "has":
         cmd_has(root, sys.argv[3])
     elif cmd == "firstlabel":

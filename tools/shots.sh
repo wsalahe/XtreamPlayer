@@ -234,7 +234,13 @@ expect "القصة" "detail-for-download"
 tap_text "نزّل" "detail-download" 0
 expect "اختار جودة التحميل" "15-download-quality"
 shot 15-download-quality
-tap_text "نزّل" "picker-start" 1
+tap_last() { # needle, label
+  local needle="$1" label="$2" pt
+  dump /tmp/l.xml
+  pt=$($UI findlast /tmp/l.xml "$needle")
+  if [ -n "$pt" ]; then timeout 30 adb shell input tap $pt; log "TAP  $label at $pt"; else log "MISS $label"; fi
+}
+tap_last "نزّل" "picker-start"
 sleep 6
 tap_text "✕" "close-detail-after-download"
 sleep 3
