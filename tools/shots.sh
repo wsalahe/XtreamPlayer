@@ -69,6 +69,25 @@ adb shell input tap 270 900
 sleep 16
 adb exec-out screencap -p > shots/06-player.png
 
+# 7. movies: open a title's detail sheet
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell input tap 758 2237
+sleep 10
+adb exec-out screencap -p > shots/08-movies-grid.png
+adb shell input tap 270 900
+sleep 9
+adb exec-out screencap -p > shots/09-movie-detail.png
+
+# 8. series: same for a show, with its seasons
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell input tap 324 2237
+sleep 10
+adb shell input tap 270 900
+sleep 9
+adb exec-out screencap -p > shots/10-series-detail.png
+
 # 7. relaunch and check it comes back on its own
 adb shell am force-stop $PKG
 sleep 2
