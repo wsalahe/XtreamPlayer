@@ -11,13 +11,13 @@ UI="python3 tools/ui.py"
 STEPS="shots/steps.txt"
 : > "$STEPS"
 
-log() { echo "$*" | tee -a "$STEPS"; }
+log() { echo "$(date -u +%H:%M:%S) $*" | tee -a "$STEPS"; }
 
-shot() { adb exec-out screencap -p > "shots/$1.png"; }
+shot() { timeout 30 adb exec-out screencap -p > "shots/$1.png"; }
 
 dump() {
-  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
-  adb pull /sdcard/u.xml "$1" >/dev/null 2>&1
+  timeout 30 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+  timeout 30 adb pull /sdcard/u.xml "$1" >/dev/null 2>&1
 }
 
 # A system dialog (ANR / crash / permission) steals taps. Only ever press "Wait" or "OK".
@@ -26,12 +26,12 @@ clear_dialogs() {
   if $UI has /tmp/d.xml "isn't responding"; then
     local p
     p=$($UI find /tmp/d.xml "Wait")
-    [ -n "$p" ] && { adb shell input tap $p; sleep 3; log "  (cleared ANR dialog)"; }
+    [ -n "$p" ] && { timeout 30 adb shell input tap $p; sleep 3; log "  (cleared ANR dialog)"; }
   fi
   if $UI has /tmp/d.xml "has stopped"; then
     local p
     p=$($UI find /tmp/d.xml "Close app")
-    [ -n "$p" ] && { adb shell input tap $p; sleep 3; log "  (cleared crash dialog)"; }
+    [ -n "$p" ] && { timeout 30 adb shell input tap $p; sleep 3; log "  (cleared crash dialog)"; }
   fi
 }
 
@@ -64,7 +64,7 @@ tap_text() { # needle, label, [index]
     dump /tmp/t.xml
     pt=$($UI find /tmp/t.xml "$needle" "$idx")
     if [ -n "$pt" ]; then
-      adb shell input tap $pt
+      timeout 30 adb shell input tap $pt
       log "TAP  $label at $pt"
       return 0
     fi
@@ -82,7 +82,7 @@ tap_item() { # label, min y of the item area
     dump /tmp/i.xml
     pt=$($UI firstlabel /tmp/i.xml "$miny")
     if [ -n "$pt" ]; then
-      adb shell input tap $pt
+      timeout 30 adb shell input tap $pt
       log "TAP  $label at $pt"
       return 0
     fi
@@ -100,7 +100,7 @@ tap_card() { # label — first card-sized clickable node in the content area
     dump /tmp/c.xml
     pt=$($UI firstcard /tmp/c.xml 200 2050 120)
     if [ -n "$pt" ]; then
-      adb shell input tap $pt
+      timeout 30 adb shell input tap $pt
       log "TAP  $label at $pt"
       return 0
     fi
@@ -112,10 +112,10 @@ tap_card() { # label — first card-sized clickable node in the content area
 }
 
 # ---------------------------------------------------------------- install + cold open
-adb install -r -t app/build/outputs/apk/release/app-release.apk
-adb shell pm clear $PKG
-adb logcat -c
-adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+timeout 30 adb install -r -t app/build/outputs/apk/release/app-release.apk
+timeout 30 adb shell pm clear $PKG
+timeout 30 adb logcat -c
+timeout 30 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 expect "إضافة سيرفر" "01-empty"
 shot 01-empty
 
@@ -134,9 +134,9 @@ fill_field() { # index, value
     sleep 2
   done
   if [ -z "$pt" ]; then log "MISS field $1"; return 1; fi
-  adb shell input tap $pt
+  timeout 30 adb shell input tap $pt
   sleep 1
-  adb shell input text "$2"
+  timeout 30 adb shell input text "$2"
   sleep 1
 }
 
@@ -172,7 +172,7 @@ shot 08-movies-grid
 tap_item "movie-card" 700
 expect "القصة" "09-movie-detail"
 shot 09-movie-detail
-adb shell input keyevent KEYCODE_BACK
+timeout 30 adb shell input keyevent KEYCODE_BACK
 sleep 2
 
 # ---------------------------------------------------------------- series + detail sheet
@@ -184,7 +184,7 @@ sleep 4
 tap_item "series-card" 700
 expect "الحلقات" "10-series-detail"
 shot 10-series-detail
-adb shell input keyevent KEYCODE_BACK
+timeout 30 adb shell input keyevent KEYCODE_BACK
 sleep 2
 
 # ---------------------------------------------------------------- settings tile
@@ -209,7 +209,7 @@ expect "الأقسام" "home-for-search-ok"
 tap_text "بحث" "open-search"
 expect "ابحث في القنوات والأفلام والمسلسلات" "17-search"
 shot 17-search
-adb shell input keyevent KEYCODE_BACK
+timeout 30 adb shell input keyevent KEYCODE_BACK
 sleep 2
 
 # ---------------------------------------------------------------- downloads, with the quality sheet
@@ -225,22 +225,22 @@ expect "اختار جودة التحميل" "15-download-quality"
 shot 15-download-quality
 tap_text "نزّل" "picker-start" 1
 sleep 5
-adb shell input keyevent KEYCODE_BACK
+timeout 30 adb shell input keyevent KEYCODE_BACK
 sleep 2
-adb shell input keyevent KEYCODE_BACK
+timeout 30 adb shell input keyevent KEYCODE_BACK
 sleep 2
 tap_text "التحميلات" "tab-downloads"
 expect "التحميلات" "16-downloads"
 shot 16-downloads
 
 # ---------------------------------------------------------------- relaunch keeps the line
-adb shell am force-stop $PKG
+timeout 30 adb shell am force-stop $PKG
 sleep 2
-adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+timeout 30 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 12
 shot 07-relaunch
 expect "الأقسام" "07-relaunch"
 
-adb logcat -d | grep -iE "xtreamplayer|AndroidRuntime" | grep -viE "$XT_USER|$XT_PASS" | tail -40 > shots/logcat.txt || true
+timeout 30 adb logcat -d | grep -iE "xtreamplayer|AndroidRuntime" | grep -viE "$XT_USER|$XT_PASS" | tail -40 > shots/logcat.txt || true
 grep -c "^OK" "$STEPS" || true
 grep -c "^FAIL\|^MISS" "$STEPS" || true
