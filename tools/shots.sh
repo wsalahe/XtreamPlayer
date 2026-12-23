@@ -120,7 +120,8 @@ tap_card() { # label — first card-sized clickable node in the content area
 }
 
 # ---------------------------------------------------------------- install + cold open
-timeout 30 adb install -r -t app/build/outputs/apk/release/app-release.apk
+timeout 30 timeout 120 adb install -r -t app/build/outputs/apk/release/app-release.apk 2>&1 | tee -a "$STEPS"
+timeout 30 adb shell pm list packages | grep -q "$PKG" && log "OK   install" || log "FAIL install"
 timeout 30 adb shell pm clear $PKG
 timeout 30 adb logcat -c
 timeout 30 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
@@ -256,6 +257,7 @@ sleep 12
 shot 07-relaunch
 expect "الأقسام" "07-relaunch"
 
-timeout 30 adb logcat -d | grep -iE "xtreamplayer|AndroidRuntime" | grep -viE "$XT_USER|$XT_PASS" | tail -40 > shots/logcat.txt || true
+timeout 30 timeout 30 adb logcat -d -b crash > shots/crash.txt || true
+timeout 30 adb logcat -d | grep -viE "$XT_USER|$XT_PASS" | tail -400 > shots/logcat.txt || true
 grep -c "^OK" "$STEPS" || true
 grep -c "^FAIL\|^MISS" "$STEPS" || true

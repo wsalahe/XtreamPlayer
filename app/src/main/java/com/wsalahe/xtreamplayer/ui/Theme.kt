@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import com.wsalahe.xtreamplayer.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -77,14 +78,14 @@ object Kasb {
     val AccentSoft = Brush.linearGradient(listOf(Amber.copy(alpha = 0.20f), Copper.copy(alpha = 0.10f)))
 }
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 private val Cairo = FontFamily(
-    Font(R.font.cairo_regular, FontWeight.Normal),
-    Font(R.font.cairo_regular, FontWeight.Medium),
-    Font(R.font.cairo_bold, FontWeight.SemiBold),
-    Font(R.font.cairo_bold, FontWeight.Bold),
-    Font(R.font.cairo_bold, FontWeight.Black)
+    Font(R.font.cairo_variable, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(420))),
+    Font(R.font.cairo_variable, weight = FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(520))),
+    Font(R.font.cairo_variable, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
+    Font(R.font.cairo_variable, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+    Font(R.font.cairo_variable, weight = FontWeight.Black, variationSettings = FontVariation.Settings(FontVariation.weight(800)))
 )
-
 private val typography = Typography(
     displayLarge = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = Kasb.Type.display, lineHeight = 40.sp, letterSpacing = 0.sp, fontFeatureSettings = "tnum", color = Kasb.Txt),
     headlineMedium = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = Kasb.Type.screen, lineHeight = 36.sp, letterSpacing = 0.sp, color = Kasb.Txt),

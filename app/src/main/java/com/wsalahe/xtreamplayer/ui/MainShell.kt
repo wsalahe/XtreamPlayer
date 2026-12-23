@@ -188,16 +188,16 @@ private fun BarItem(
                 Spacer(Modifier.width(6.dp))
                 Text(label, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Kasb.Ink, maxLines = 1)
             }
-            return@Column
-        }
+        } else {
         BarGlyph(item, if (focused) Kasb.Txt else Kasb.Mut, Modifier.size(22.dp))
         Spacer(Modifier.height(3.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            fontSize = Kasb.Type.micro,
-            color = if (selected) Kasb.Amber else Kasb.Mut
-        )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = Kasb.Type.micro,
+                color = Kasb.Mut
+            )
+        }
 
     }
 }

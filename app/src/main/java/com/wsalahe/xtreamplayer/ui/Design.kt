@@ -92,7 +92,7 @@ fun Aurora(modifier: Modifier = Modifier, accent: Color = Kasb.Amber, content: @
             )
             // film grain: a fixed, seeded scatter so it never shimmers between frames
             val rnd = Random(7)
-            val dots = (size.width * size.height / 2600).toInt().coerceAtMost(2200)
+            val dots = (size.width * size.height / 2600).toInt().coerceAtMost(700)
             repeat(dots) {
                 val x = rnd.nextFloat() * size.width
                 val y = rnd.nextFloat() * size.height
