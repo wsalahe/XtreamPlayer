@@ -272,7 +272,7 @@ fun HomeScreen(
                 modifier = Modifier.weight(1f)
             ) { onGoTab(ShellTab.SETTINGS) }
         }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(Kasb.Space.bottomBar))
     }
 }
 

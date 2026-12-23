@@ -74,9 +74,16 @@ fun GradientButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = spring(dampingRatio = 0.42f, stiffness = 1200f),
+        label = "btnScale"
+    )
     Box(
         modifier = modifier
             .height(52.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(RoundedCornerShape(16.dp))
             .background(if (enabled) Kasb.Accent else Kasb.AccentSoft)
             .border(
@@ -110,9 +117,16 @@ fun GhostButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = spring(dampingRatio = 0.42f, stiffness = 1200f),
+        label = "ghostScale"
+    )
     Box(
         modifier = modifier
             .height(48.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(RoundedCornerShape(14.dp))
             .background(if (focused) Kasb.Card2 else Kasb.Card)
             .border(1.dp, if (focused) Kasb.Teal else Kasb.Line, RoundedCornerShape(14.dp))
@@ -409,7 +423,7 @@ fun KasbCard(
         label = "cardScale"
     )
     val lift by animateDpAsState(
-        targetValue = if (pressed) 1.dp else 6.dp,
+        targetValue = if (pressed) Kasb.Elev.pressed else Kasb.Elev.rest,
         animationSpec = spring(dampingRatio = 0.65f, stiffness = 700f),
         label = "cardLift"
     )
@@ -438,9 +452,9 @@ fun KasbCard(
                     if (accent != null) {
                         drawRect(
                             brush = Brush.verticalGradient(
-                                colors = listOf(accent.copy(alpha = 0.20f), Color.Transparent),
+                                colors = listOf(accent.copy(alpha = 0.13f), Color.Transparent),
                                 startY = 0f,
-                                endY = size.height * 0.85f
+                                endY = size.height * 0.62f
                             )
                         )
                     }
@@ -561,11 +575,11 @@ fun SectionGlyph(glyph: Glyph, tint: Color, modifier: Modifier = Modifier) {
                 }
             }
             Glyph.SETTINGS -> {
-                drawCircle(tint, radius = w * 0.20f, center = Offset(w / 2, h / 2), style = stroke)
+                drawCircle(tint, radius = w * 0.24f, center = Offset(w / 2, h / 2), style = stroke)
                 for (i in 0 until 8) {
                     val a = i * 45.0 * Math.PI / 180.0
-                    val r1 = w * 0.28f
-                    val r2 = w * 0.42f
+                    val r1 = w * 0.30f
+                    val r2 = w * 0.38f
                     drawLine(
                         tint,
                         Offset((w / 2 + r1 * Math.cos(a)).toFloat(), (h / 2 + r1 * Math.sin(a)).toFloat()),

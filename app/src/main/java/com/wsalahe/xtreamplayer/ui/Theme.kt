@@ -27,6 +27,24 @@ object Kasb {
     val Red = Color(0xFFF87171)
     val Gold = Color(0xFFFBBF24)
 
+    // spacing scale: every gutter, pad and stack comes from here
+    object Space {
+        val xs = 4.dp
+        val s = 8.dp
+        val m = 12.dp
+        val l = 16.dp
+        val xl = 20.dp
+        val xxl = 28.dp
+        val bottomBar = 96.dp
+    }
+
+    // elevation levels, so depth is a decision rather than a number per screen
+    object Elev {
+        val rest = 6.dp
+        val pressed = 1.dp
+        val sheet = 14.dp
+    }
+
     val Accent = Brush.linearGradient(listOf(Vio, Blue))
     val AccentSoft = Brush.linearGradient(listOf(Vio.copy(alpha = 0.22f), Blue.copy(alpha = 0.14f)))
 }

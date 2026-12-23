@@ -75,6 +75,24 @@ tap_text() { # needle, label, [index]
   return 1
 }
 
+tap_item() { # label, min y of the item area
+  local label="$1" miny="${2:-700}" i pt
+  for i in 1 2 3; do
+    clear_dialogs
+    dump /tmp/i.xml
+    pt=$($UI firstlabel /tmp/i.xml "$miny")
+    if [ -n "$pt" ]; then
+      adb shell input tap $pt
+      log "TAP  $label at $pt"
+      return 0
+    fi
+    sleep 2
+  done
+  log "MISS $label (no item label below y=$miny)"
+  $UI texts /tmp/i.xml > "shots/miss-$label.txt"
+  return 1
+}
+
 tap_card() { # label — first card-sized clickable node in the content area
   local label="$1" i pt
   for i in 1 2 3; do
@@ -151,7 +169,7 @@ sleep 3
 shot 08-movies-grid
 
 # movie detail sheet
-tap_card "movie-card"
+tap_item "movie-card" 700
 expect "القصة" "09-movie-detail"
 shot 09-movie-detail
 adb shell input keyevent KEYCODE_BACK
@@ -163,7 +181,7 @@ expect "الأقسام" "home-again-2"
 tap_text "مسلسلات" "tile-series" 0
 expect "الكل" "series-grid"
 sleep 4
-tap_card "series-card"
+tap_item "series-card" 700
 expect "الحلقات" "10-series-detail"
 shot 10-series-detail
 adb shell input keyevent KEYCODE_BACK
@@ -181,7 +199,7 @@ tap_text "قنوات" "bar-live" 0
 expect "الكل" "05-live"
 sleep 4
 shot 05-live
-tap_card "first-channel"
+tap_item "first-channel" 700
 sleep 14
 shot 06-player
 

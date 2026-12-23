@@ -149,7 +149,6 @@ private fun BarItem(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(if (selected) Kasb.AccentSoft else androidx.compose.ui.graphics.SolidColor(Color.Transparent))
             .clickable(interactionSource = interaction, indication = null) { onTab(item) }
             .padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -161,6 +160,13 @@ private fun BarItem(
             style = MaterialTheme.typography.labelSmall,
             fontSize = 10.5.sp,
             color = if (selected) Kasb.Teal else Kasb.Mut
+        )
+        Spacer(Modifier.height(3.dp))
+        Box(
+            Modifier
+                .size(width = 14.dp, height = 3.dp)
+                .clip(CircleShape)
+                .background(if (selected) Kasb.Teal else Color.Transparent)
         )
     }
 }
