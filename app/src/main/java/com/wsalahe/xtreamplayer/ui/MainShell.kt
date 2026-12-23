@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,13 +54,23 @@ fun MainShell(
     onOpenSeries: (MediaItem) -> Unit,
     onPlayEpisode: (MediaItem, com.wsalahe.xtreamplayer.data.Episode) -> Unit,
     onResume: (HistoryEntry) -> Unit,
+    onRestart: (HistoryEntry) -> Unit,
     onSearch: () -> Unit
 ) {
     Column(Modifier.fillMaxSize().background(Kasb.Ink)) {
         Box(Modifier.weight(1f)) {
             androidx.compose.animation.Crossfade(targetState = tab, label = "tab") { current ->
             when (current) {
-                ShellTab.HOME -> HomeScreen(vm, onOpenServers, onPlay, onOpenSeries, onResume, onSearch)
+                ShellTab.HOME -> HomeScreen(
+                    vm = vm,
+                    onOpenServers = onOpenServers,
+                    onPlay = onPlay,
+                    onOpenSeries = onOpenSeries,
+                    onResume = onResume,
+                    onRestart = onRestart,
+                    onSearch = onSearch,
+                    onGoTab = onTab
+                )
                 ShellTab.LIVE -> BrowseScreen(vm, Tab.LIVE, onPlay, onOpenSeries, onPlayEpisode)
                 ShellTab.MOVIES -> BrowseScreen(vm, Tab.MOVIES, onPlay, onOpenSeries, onPlayEpisode)
                 ShellTab.SERIES -> BrowseScreen(vm, Tab.SERIES, onPlay, onOpenSeries, onPlayEpisode)
@@ -81,9 +94,43 @@ private fun BottomBar(tab: ShellTab, onTab: (ShellTab) -> Unit) {
     ) {
         BarItem(ShellTab.LIVE, stringResource(R.string.live), tab, onTab, Modifier.weight(1f))
         BarItem(ShellTab.MOVIES, stringResource(R.string.movies), tab, onTab, Modifier.weight(1f))
-        BarItem(ShellTab.HOME, stringResource(R.string.home), tab, onTab, Modifier.weight(1f))
+        HomeBarButton(tab == ShellTab.HOME, Modifier.weight(1f)) { onTab(ShellTab.HOME) }
         BarItem(ShellTab.SERIES, stringResource(R.string.series), tab, onTab, Modifier.weight(1f))
         BarItem(ShellTab.SETTINGS, stringResource(R.string.settings), tab, onTab, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun HomeBarButton(selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(
+        modifier = modifier.clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            Modifier
+                .size(54.dp)
+                .offset(y = (-18).dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            if (selected) Kasb.Teal else Kasb.Vio,
+                            if (selected) Color(0xFF3B82F6) else Kasb.Blue
+                        )
+                    )
+                )
+                .border(3.dp, Kasb.Ink2, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            BarGlyph(ShellTab.HOME, if (selected) Kasb.Ink else Color.White, Modifier.size(24.dp))
+        }
+        Text(
+            text = stringResource(R.string.home),
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 10.5.sp,
+            color = if (selected) Kasb.Teal else Kasb.Mut,
+            modifier = Modifier.offset(y = (-14).dp)
+        )
     }
 }
 

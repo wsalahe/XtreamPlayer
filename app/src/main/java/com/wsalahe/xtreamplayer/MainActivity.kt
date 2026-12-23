@@ -164,6 +164,25 @@ fun AppRoot(vm: AppVm, intent: Intent?) {
                         ) else null
                         stack.add(Route.Play(item, ep, emptyList(), 0))
                     },
+                    onRestart = { entry ->
+                        vm.clearResume(entry)
+                        val item = MediaItem(
+                            id = entry.key.substringAfter(":"),
+                            name = entry.name,
+                            icon = entry.icon,
+                            tab = runCatching { com.wsalahe.xtreamplayer.data.Tab.valueOf(entry.tab) }
+                                .getOrDefault(com.wsalahe.xtreamplayer.data.Tab.MOVIES),
+                            ext = "mp4"
+                        )
+                        val ep = if (entry.episodeId != null) Episode(
+                            id = entry.episodeId,
+                            title = entry.episodeTitle ?: "",
+                            season = entry.season,
+                            number = entry.number,
+                            ext = "mp4"
+                        ) else null
+                        stack.add(Route.Play(item, ep, emptyList(), 0))
+                    },
                     onSearch = { stack.add(Route.Search) }
                 )
             }

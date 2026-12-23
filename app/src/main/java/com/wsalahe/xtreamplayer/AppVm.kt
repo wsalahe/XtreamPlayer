@@ -239,6 +239,41 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private var countsLoaded = false
+
+    /** Loads the real counts for the home tiles without waiting for the user to open each tab. */
+    fun loadCounts() {
+        val server = current ?: return
+        if (countsLoaded) return
+        countsLoaded = true
+        viewModelScope.launch {
+            for (t in listOf(Tab.LIVE, Tab.MOVIES, Tab.SERIES)) {
+                runCatching { Repo.items(server, t, null) }.getOrNull()?.let { list ->
+                    counts = counts + (t to list.size)
+                }
+            }
+        }
+    }
+
+    fun clearResume(entry: HistoryEntry) {
+        val item = MediaItem(
+            id = entry.key.substringAfter(":"),
+            name = entry.name,
+            icon = entry.icon,
+            tab = runCatching { Tab.valueOf(entry.tab) }.getOrDefault(Tab.MOVIES)
+        )
+        val ep = if (entry.episodeId != null) Episode(
+            id = entry.episodeId,
+            title = entry.episodeTitle ?: "",
+            season = entry.season,
+            number = entry.number,
+            ext = "mp4"
+        ) else null
+        saveResume(item, ep, 0)
+        store.putHistory(entry.copy(positionMs = 0, updatedAt = System.currentTimeMillis()))
+        history = store.history()
+    }
+
     fun statusOf(server: Server): UserInfo? = statuses[server.id] ?: store.status(server.id)
 
     fun pingOf(server: Server): Long? = pings[server.id]

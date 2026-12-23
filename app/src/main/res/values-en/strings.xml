@@ -92,4 +92,11 @@
     <string name="plot">Plot</string>
     <string name="cast">Cast</string>
     <string name="director">Director</string>
+    <string name="good_morning">Good morning</string>
+    <string name="good_afternoon">Good afternoon</string>
+    <string name="good_evening">Good evening</string>
+    <string name="good_night">Good night</string>
+    <string name="most_watched">Most watched</string>
+    <string name="saved_servers">Saved servers</string>
+    <string name="restart">Restart</string>
 </resources>

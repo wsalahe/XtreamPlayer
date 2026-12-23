@@ -92,4 +92,11 @@
     <string name="plot">القصة</string>
     <string name="cast">الأبطال</string>
     <string name="director">الإخراج</string>
+    <string name="good_morning">صباح الخير</string>
+    <string name="good_afternoon">نهارك سعيد</string>
+    <string name="good_evening">مساء الخير</string>
+    <string name="good_night">سهرة سعيدة</string>
+    <string name="most_watched">الأكثر مشاهدة</string>
+    <string name="saved_servers">السيرفرات المحفوظة</string>
+    <string name="restart">من الأول</string>
 </resources>
