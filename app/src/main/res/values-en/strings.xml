@@ -104,6 +104,9 @@
     <string name="app_tagline">Xtream player</string>
     <string name="connected_now">Connected now</string>
     <string name="users_now">watching now</string>
+    <string name="conn_in_use">connection in use</string>
+    <string name="conn_max">max connections</string>
+    <string name="days_left">%1$d days left</string>
     <string name="see_all">See all</string>
     <string name="remaining_min">%1$d min left</string>
     <string name="watch_now">Watch now</string>

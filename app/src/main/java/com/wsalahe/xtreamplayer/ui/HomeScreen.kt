@@ -82,6 +82,11 @@ fun HomeScreen(
     LaunchedEffect(server?.id) {
         vm.loadCounts()
         vm.loadFeatured()
+        // the line's own numbers (status, connections, expiry) change while the app is open
+        while (true) {
+            server?.let { vm.refreshStatus(it) }
+            delay(60000)
+        }
     }
     val info = server?.let { vm.statusOf(it) }
     val greeting = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
@@ -228,23 +233,36 @@ fun HomeScreen(
                         color = Kasb.Mut,
                         maxLines = 1
                     )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionGlyph(Glyph.FAV, Kasb.Amber, Modifier.size(15.dp))
-                        Spacer(Modifier.width(6.dp))
+                    val days = info?.daysLeft ?: 0
+                    if (info != null && days > 0) {
                         Text(
-                            "${info?.activeCons ?: 0}",
-                            style = MaterialTheme.typography.displayLarge,
-                            fontSize = Kasb.Type.section,
-                            color = Kasb.Txt
+                            stringResource(R.string.days_left, days),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = Kasb.Type.micro,
+                            color = Kasb.Mut.copy(alpha = 0.8f),
+                            maxLines = 1
                         )
                     }
+                }
+                val maxCons = info?.maxConnections ?: 0
+                val usedCons = info?.activeCons ?: 0
+                Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        stringResource(R.string.users_now),
+                        text = when {
+                            usedCons > 0 && maxCons > 0 -> "$usedCons / $maxCons"
+                            maxCons > 0 -> "$maxCons"
+                            else -> "—"
+                        },
+                        style = MaterialTheme.typography.displayLarge,
+                        fontSize = Kasb.Type.section,
+                        color = if (usedCons > 0) Kasb.Amber else Kasb.Txt
+                    )
+                    Text(
+                        text = if (usedCons > 0) stringResource(R.string.conn_in_use) else stringResource(R.string.conn_max),
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = Kasb.Type.micro,
-                        color = Kasb.Mut
+                        color = Kasb.Mut,
+                        maxLines = 1
                     )
                 }
                 Spacer(Modifier.width(8.dp))

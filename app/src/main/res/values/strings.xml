@@ -104,6 +104,9 @@
     <string name="app_tagline">مشغل إكستريم</string>
     <string name="connected_now">متصل الآن</string>
     <string name="users_now">مستخدم الآن</string>
+    <string name="conn_in_use">اتصال مستخدم</string>
+    <string name="conn_max">أقصى اتصال</string>
+    <string name="days_left">باقي %1$d يوم</string>
     <string name="see_all">عرض الكل</string>
     <string name="remaining_min">متبقي %1$d دقيقة</string>
     <string name="watch_now">تشغيل الآن</string>
