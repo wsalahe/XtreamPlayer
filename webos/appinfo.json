@@ -1,0 +1,17 @@
+{
+  "id": "com.wsalahe.xtreamplayer",
+  "version": "1.0.0",
+  "vendor": "wsalahe",
+  "type": "web",
+  "main": "index.html",
+  "title": "Xtream Player",
+  "icon": "icon/icon.png",
+  "largeIcon": "icon/icon-large.png",
+  "bgImage": "icon/icon-large.png",
+  "splashBackground": "#050507",
+  "disableBackHistoryAPI": true,
+  "handlesRelaunch": true,
+  "supportTouchMode": "virtual",
+  "resolution": "1920x1080",
+  "uiRevision": 2
+}
