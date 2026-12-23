@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wsalahe.xtreamplayer.AppVm
@@ -176,28 +177,32 @@ private fun BarItem(
             .padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (selected) {
-            Row(
-                Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Brush.linearGradient(listOf(Kasb.Copper, Kasb.Amber)))
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BarGlyph(item, Kasb.Ink, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(label, style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.micro, color = Kasb.Ink, maxLines = 1)
-            }
-        } else {
-        BarGlyph(item, if (focused) Kasb.Txt else Kasb.Mut, Modifier.size(22.dp))
-        Spacer(Modifier.height(3.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = Kasb.Type.micro,
-                color = Kasb.Mut
+        // the pill holds the glyph only: side by side with the label it clipped the Arabic word
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(14.dp))
+                .then(
+                    if (selected) Modifier.background(Brush.linearGradient(listOf(Kasb.Copper, Kasb.Amber)))
+                    else Modifier
+                )
+                .padding(horizontal = 11.dp, vertical = 5.dp)
+        ) {
+            BarGlyph(
+                item,
+                if (selected) Kasb.Ink else if (focused) Kasb.Txt else Kasb.Mut,
+                Modifier.size(20.dp)
             )
         }
+        Spacer(Modifier.height(3.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = Kasb.Type.micro,
+            color = if (selected) Kasb.Amber else Kasb.Mut,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip
+        )
 
     }
 }
@@ -215,11 +220,18 @@ private fun BarGlyph(tab: ShellTab, color: Color, modifier: Modifier = Modifier)
                 drawRect(color, Offset(w * 0.26f, h * 0.88f), Size(w * 0.48f, h * 0.08f))
             }
             ShellTab.MOVIES -> {
-                drawRoundRect(color, Offset(0f, h * 0.14f), Size(w, h * 0.72f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f))
-                drawRect(Kasb.Ink2, Offset(w * 0.12f, h * 0.24f), Size(w * 0.12f, h * 0.12f))
-                drawRect(Kasb.Ink2, Offset(w * 0.12f, h * 0.64f), Size(w * 0.12f, h * 0.12f))
-                drawRect(Kasb.Ink2, Offset(w * 0.76f, h * 0.24f), Size(w * 0.12f, h * 0.12f))
-                drawRect(Kasb.Ink2, Offset(w * 0.76f, h * 0.64f), Size(w * 0.12f, h * 0.12f))
+                val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.11f)
+                drawRoundRect(
+                    color,
+                    Offset(w * 0.04f, h * 0.16f),
+                    Size(w * 0.92f, h * 0.68f),
+                    androidx.compose.ui.geometry.CornerRadius(w * 0.14f),
+                    style = stroke
+                )
+                drawRect(color, Offset(w * 0.24f, h * 0.30f), Size(w * 0.10f, h * 0.10f))
+                drawRect(color, Offset(w * 0.24f, h * 0.60f), Size(w * 0.10f, h * 0.10f))
+                drawRect(color, Offset(w * 0.66f, h * 0.30f), Size(w * 0.10f, h * 0.10f))
+                drawRect(color, Offset(w * 0.66f, h * 0.60f), Size(w * 0.10f, h * 0.10f))
             }
             ShellTab.HOME -> {
                 val path = Path().apply {
