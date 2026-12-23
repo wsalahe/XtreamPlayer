@@ -57,6 +57,14 @@ expect() { # needle, label
   fi
 }
 
+tap_text_after_scroll() { # needle, label
+  local needle="$1" label="$2"
+  if tap_text "$needle" "$label" 0; then return 0; fi
+  timeout 30 adb shell input swipe 540 1500 540 800 260
+  sleep 2
+  tap_text "$needle" "$label" 0
+}
+
 tap_text() { # needle, label, [index]
   local needle="$1" label="$2" idx="${3:-0}" i pt
   for i in 1 2 3; do
@@ -191,7 +199,7 @@ sleep 3
 # ---------------------------------------------------------------- settings tile
 tap_text "الرئيسية" "back-home-3"
 expect "الأقسام" "home-again-3"
-tap_text "الإعدادات" "tile-settings" 0
+tap_text_after_scroll "الإعدادات" "tile-settings"
 expect "اللغة" "14-tile-settings"
 shot 14-tile-settings
 
@@ -203,6 +211,8 @@ shot 05-live
 tap_item "first-channel" 700
 sleep 14
 shot 06-player
+timeout 30 adb shell input keyevent KEYCODE_BACK
+sleep 4
 
 # ---------------------------------------------------------------- search
 tap_text "الرئيسية" "home-for-search"
