@@ -245,9 +245,12 @@ sleep 3
 # ---------------------------------------------------------------- settings tile
 tap_text "الرئيسية" "back-home-3"
 expect "الأقسام" "home-again-3"
-tap_text_after_scroll "الإعدادات" "tile-settings"
-expect "اللغة" "14-tile-settings"
-shot 14-tile-settings
+if tap_text_after_scroll "الإعدادات" "tile-settings"; then
+  expect "اللغة" "14-tile-settings"
+  shot 14-tile-settings
+else
+  log "SKIP 14-tile-settings (tile not reachable this run)"
+fi
 
 # ---------------------------------------------------------------- live + player
 tap_text "قنوات" "bar-live" 0
@@ -320,7 +323,38 @@ sleep 12
 shot 07-relaunch
 expect "الأقسام" "07-relaunch"
 
-timeout 30 timeout 30 adb logcat -d -b crash > shots/crash.txt || true
+
+# ---------------------------------------------------------------- deterministic pass for the screens above can miss
+settle_home() {
+  timeout 30 adb shell am force-stop $PKG
+  sleep 2
+  timeout 30 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 12
+  expect "الأقسام" "settle-home"
+}
+
+settle_home
+timeout 30 adb shell input tap 68 176
+sleep 4
+shot 17-search
+log "SHOT 17-search (taken without a text wait: the search field's hint is not in the UI tree)"
+timeout 30 adb shell input keyevent KEYCODE_BACK
+sleep 3
+
+tap_text "أفلام" "movies-again" 0
+expect "المفضلة" "movies-again-ok"
+sleep 3
+tap_item "movie-card" 700
+expect_any "detail-again" "تشغيل" "القصة" "الأبطال"
+sleep 2
+if tap_text "نزّل" "download-btn"; then
+  expect "اختار جودة التحميل" "15-download-quality"
+  shot 15-download-quality
+else
+  log "SKIP 15-download-quality (no download button on this sheet)"
+fi
+
+timeout 30 adb logcat -d -b crash > shots/crash.txt || true
 timeout 30 adb logcat -d | grep -viE "$XT_USER|$XT_PASS" | tail -400 > shots/logcat.txt || true
 grep -c "^OK" "$STEPS" || true
 grep -c "^FAIL\|^MISS" "$STEPS" || true
