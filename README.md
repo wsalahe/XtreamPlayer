@@ -49,6 +49,11 @@ xtreamplayer://add?name=Home&host=example.net:8080&user=USER&pass=PASS
 xtreamplayer://add?name=Playlist&kind=m3u&url=http://example.net/get.php?username=U&password=P&type=m3u_plus
 ```
 
+## LG webOS
+
+`webos/` holds the television version, same design and same Xtream client, packaged as an `.ipk`
+and attached to the releases. Install it in developer mode; see `webos/README.md`.
+
 ## Legal
 
 This app is a client. It ships with no channels, no playlists and no content of any kind, and it

@@ -7,8 +7,6 @@
   "title": "Xtream Player",
   "icon": "icon/icon.png",
   "largeIcon": "icon/icon-large.png",
-  "bgImage": "icon/icon-large.png",
-  "splashBackground": "#050507",
   "disableBackHistoryAPI": true,
   "handlesRelaunch": true,
   "supportTouchMode": "virtual",
