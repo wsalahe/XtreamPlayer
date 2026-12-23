@@ -17,5 +17,10 @@ for node in tree.iter("node"):
         if y2 - y1 < 20:
             continue
         out.append(((x1 + x2) // 2, (y1 + y2) // 2))
+# Compose exposes a field's inner and outer node at the same place; keep one of each position
+seen = set()
 for p in out:
+    if p in seen:
+        continue
+    seen.add(p)
     print("%d %d" % p)

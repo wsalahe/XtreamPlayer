@@ -146,8 +146,16 @@ tap_text "إضافة سيرفر" "add-server"
 expect "حفظ" "02-form"
 shot 02-form
 
+hide_keyboard() {
+  if timeout 20 adb shell dumpsys input_method 2>/dev/null | grep -q "mInputShown=true"; then
+    timeout 30 adb shell input keyevent KEYCODE_BACK
+    sleep 1
+  fi
+}
+
 fill_field() { # index, value
   local i pt
+  hide_keyboard
   for i in 1 2 3; do
     clear_dialogs
     dump /tmp/f2.xml
@@ -160,6 +168,19 @@ fill_field() { # index, value
   sleep 1
   timeout 30 adb shell input text "$2"
   sleep 1
+  hide_keyboard
+}
+
+verify_credentials() {
+  dump /tmp/v.xml
+  local n
+  n=$(python3 tools/fields.py /tmp/v.xml | wc -l)
+  log "INFO fields on the form: $n"
+  if grep -q "${XT_USER}${XT_PASS}" /tmp/v.xml; then
+    log "FAIL user and password landed in one field"
+  else
+    log "OK   user and password are separate"
+  fi
 }
 
 fill_field 1 "My%sServer"
@@ -168,6 +189,7 @@ fill_field 3 "${XT_HOST##*:}"
 fill_field 4 "$XT_USER"
 fill_field 5 "$XT_PASS"
 sleep 2
+verify_credentials
 shot 03-filled
 
 tap_text "حفظ" "save"

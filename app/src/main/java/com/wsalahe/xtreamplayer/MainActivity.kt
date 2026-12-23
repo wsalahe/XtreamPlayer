@@ -34,6 +34,7 @@ import com.wsalahe.xtreamplayer.ui.XtreamTheme
 
 class MainActivity : ComponentActivity() {
 
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
     }
