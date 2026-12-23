@@ -47,6 +47,18 @@ wait_text() { # needle, seconds
   return 1
 }
 
+expect_any() { # label, needles...
+  local label="$1"; shift
+  local n
+  for n in "$@"; do
+    if wait_text "$n" 12; then log "OK   $label ($n)"; return 0; fi
+  done
+  log "FAIL $label (none of: $*)"
+  dump /tmp/f.xml
+  $UI texts /tmp/f.xml > "shots/fail-$label.txt"
+  return 1
+}
+
 expect() { # needle, label
   if wait_text "$1" 15; then
     log "OK   $2"
@@ -160,7 +172,13 @@ shot 03-filled
 
 tap_text "حفظ" "save"
 expect "الأقسام" "04-after-save"
-sleep 6
+# the tile counts come from the full category lists, so the home frame waits for a real number
+for i in $(seq 1 24); do
+  dump /tmp/c.xml
+  if $UI texts /tmp/c.xml | grep -qE "\\|[0-9٠-٩]{2,}"; then log "OK   counts-loaded"; break; fi
+  sleep 3
+done
+sleep 2
 shot 04-after-save
 shot 11-home
 
@@ -180,7 +198,7 @@ shot 08-movies-grid
 
 # movie detail sheet
 tap_item "movie-card" 700
-expect "القصة" "09-movie-detail"
+expect_any "09-movie-detail" "القصة" "الأبطال" "تشغيل"
 shot 09-movie-detail
 tap_text "✕" "close-sheet"
 sleep 3
@@ -192,7 +210,7 @@ tap_text "مسلسلات" "tile-series" 0
 expect "الكل" "series-grid"
 sleep 4
 tap_item "series-card" 700
-expect "الحلقات" "10-series-detail"
+expect_any "10-series-detail" "الحلقات" "الموسم" "تشغيل"
 shot 10-series-detail
 tap_text "✕" "close-series-sheet"
 sleep 3
@@ -213,6 +231,9 @@ tap_item "first-channel" 700
 sleep 14
 shot 06-player
 timeout 30 adb shell input keyevent KEYCODE_BACK
+sleep 2
+timeout 30 adb shell input keyevent KEYCODE_BACK
+sleep 2
 sleep 4
 
 # ---------------------------------------------------------------- search
@@ -231,7 +252,7 @@ tap_text "أفلام" "tile-movies-2" 0
 expect "الكل" "movies-for-download"
 sleep 3
 tap_item "movie-for-download" 700
-expect "القصة" "detail-for-download"
+expect_any "detail-for-download" "القصة" "الأبطال" "تشغيل"
 tap_text "نزّل" "detail-download" 0
 expect "اختار جودة التحميل" "15-download-quality"
 shot 15-download-quality

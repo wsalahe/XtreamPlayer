@@ -130,19 +130,18 @@ fun HomeScreen(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    "$greeting $name",
+                    greeting,
                     style = MaterialTheme.typography.displayLarge,
                     fontSize = Kasb.Type.screen,
-                    lineHeight = 28.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    stringResource(R.string.app_tagline),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = Kasb.Type.meta,
-                    color = Kasb.Mut,
+                    name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontSize = Kasb.Type.card,
+                    color = Kasb.Amber,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -276,6 +275,20 @@ fun HomeScreen(
                     if (hero.tab == Tab.SERIES) onOpenSeries(hero) else onPlay(hero, emptyList(), 0)
                 }
             )
+        } else {
+            HeroCard(
+                title = stringResource(R.string.app_name),
+                subtitle = stringResource(R.string.app_tagline),
+                image = null,
+                accent = Kasb.Amber,
+                buttonText = stringResource(R.string.live),
+                meta = listOfNotNull(
+                    vm.counts[Tab.LIVE]?.let { "$it " + stringResource(R.string.live) },
+                    vm.counts[Tab.MOVIES]?.let { "$it " + stringResource(R.string.movies) }
+                ),
+                chip = stringResource(R.string.tag_new),
+                onClick = { onGoTab(ShellTab.LIVE) }
+            )
         }
 
         // ---- continue watching
@@ -380,7 +393,7 @@ private fun CategoryTile(
         radius = Kasb.R.card,
         onClick = onClick,
         padding = PaddingValues(14.dp),
-        modifier = Modifier.fillMaxWidth().height(140.dp)
+        modifier = Modifier.fillMaxWidth().height(162.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Box(

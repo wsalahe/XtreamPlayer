@@ -13,8 +13,9 @@ android {
         applicationId = "com.wsalahe.xtreamplayer"
         minSdk = 23
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.5.0"
+        // CI passes the real values from the git tag, so the app never reports a stale version.
+        versionCode = (findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 17
+        versionName = (findProperty("appVersionName") as String?) ?: "1.6.2"
         resourceConfigurations += listOf("ar", "en")
     }
 

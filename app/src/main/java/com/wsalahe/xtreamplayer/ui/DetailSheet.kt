@@ -142,7 +142,7 @@ fun DetailOverlay(
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
-                    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF1B1B2A), Kasb.Ink))))
+                    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Kasb.Card2, Kasb.Ink))))
                 }
                 Box(
                     Modifier
@@ -215,7 +215,7 @@ fun DetailOverlay(
                             .weight(0.8f)
                             .height(52.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF1A1A26))
+                            .background(Kasb.Card)
                             .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
                             .clickable {
                                 pickerFor = null

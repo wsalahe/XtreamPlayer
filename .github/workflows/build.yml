@@ -32,7 +32,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: gradle :app:assembleRelease --no-daemon
+        run: gradle :app:assembleRelease --no-daemon -PappVersionName="${GITHUB_REF_NAME#v}" -PappVersionCode="${{ github.run_number }}"
 
       - name: Collect APK
         run: |

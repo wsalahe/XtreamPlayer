@@ -161,7 +161,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
             .clip(RoundedCornerShape(Kasb.R.chip))
             .background(
                 if (selected) Brush.linearGradient(listOf(Kasb.Vio, Kasb.Blue))
-                else Brush.verticalGradient(listOf(Color(0xFF191924), Color(0xFF0F0F16)))
+                else Brush.verticalGradient(listOf(Kasb.Card2, Kasb.Ink2))
             )
             .border(
                 width = if (focused) 2.dp else 1.dp,
@@ -631,11 +631,12 @@ fun SectionGlyph(glyph: Glyph, tint: Color, modifier: Modifier = Modifier) {
                 }
             }
             Glyph.SETTINGS -> {
-                drawCircle(tint, radius = w * 0.24f, center = Offset(w / 2, h / 2), style = stroke)
+                drawCircle(tint, radius = w * 0.27f, center = Offset(w / 2, h / 2), style = stroke)
+                drawCircle(tint, radius = w * 0.09f, center = Offset(w / 2, h / 2), style = stroke)
                 for (i in 0 until 8) {
-                    val a = i * 45.0 * Math.PI / 180.0
-                    val r1 = w * 0.30f
-                    val r2 = w * 0.38f
+                    val a = (i * 45.0 + 22.5) * Math.PI / 180.0
+                    val r1 = w * 0.31f
+                    val r2 = w * 0.37f
                     drawLine(
                         tint,
                         Offset((w / 2 + r1 * Math.cos(a)).toFloat(), (h / 2 + r1 * Math.sin(a)).toFloat()),

@@ -109,6 +109,12 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
 
     fun openServer(server: Server) {
+        if (current?.id != server.id) {
+            counts = emptyMap()
+            countsLoaded = false
+            featuredLoaded = false
+            featured = null
+        }
         current = server
         store.setLastServerId(server.id)
         refreshFavourites(server)
@@ -253,7 +259,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (countsLoaded) return
         countsLoaded = true
         viewModelScope.launch {
-            for (t in listOf(Tab.LIVE, Tab.MOVIES, Tab.SERIES)) {
+            // movies first: the hero and the biggest tile both come from that one list,
+            // and the cached list is reused for the movies grid.
+            for (t in listOf(Tab.MOVIES, Tab.LIVE, Tab.SERIES)) {
                 runCatching { Repo.items(server, t, null) }.getOrNull()?.let { list ->
                     counts = counts + (t to list.size)
                 }
@@ -341,7 +349,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         searching = true
         viewModelScope.launch {
             val out = ArrayList<MediaItem>()
-            for (t in listOf(Tab.LIVE, Tab.MOVIES, Tab.SERIES)) {
+            // movies first: the hero and the biggest tile both come from that one list,
+            // and the cached list is reused for the movies grid.
+            for (t in listOf(Tab.MOVIES, Tab.LIVE, Tab.SERIES)) {
                 runCatching { Repo.items(server, t, null) }.getOrNull()?.let { list ->
                     out.addAll(list.filter { it.name.contains(q.trim(), ignoreCase = true) }.take(60))
                 }
