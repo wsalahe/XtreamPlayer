@@ -238,6 +238,13 @@ fun HomeScreen(
 @Composable
 fun SectionTitle(title: String, count: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .size(width = 3.dp, height = 16.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(Kasb.Teal)
+        )
+        Spacer(Modifier.width(8.dp))
         Text(title, style = MaterialTheme.typography.titleMedium)
         if (count.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
@@ -279,11 +286,11 @@ private fun CategoryTile(name: String, count: Int?, accent: Color, modifier: Mod
 
 @Composable
 private fun ContinueCard(entry: HistoryEntry, onClick: () -> Unit) {
-    Column(Modifier.width(140.dp)) {
+    Column(Modifier.width(150.dp)) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(190.dp)
+                .height(210.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(Kasb.Card)
                 .clickable { onClick() }

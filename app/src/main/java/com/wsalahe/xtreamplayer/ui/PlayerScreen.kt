@@ -313,7 +313,11 @@ fun PlayerScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xCC000000))
+                        .background(
+                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                listOf(Color(0xE6000000), Color(0x00000000))
+                            )
+                        )
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -379,7 +383,11 @@ fun PlayerScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xCC000000))
+                        .background(
+                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                listOf(Color(0x00000000), Color(0xE6000000))
+                            )
+                        )
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                 ) {
                     if (!isLive && duration > 0) {
