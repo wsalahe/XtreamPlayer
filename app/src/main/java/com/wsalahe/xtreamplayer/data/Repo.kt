@@ -1,0 +1,71 @@
+package com.wsalahe.xtreamplayer.data
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+object Repo {
+
+    private val catCache = HashMap<String, List<Category>>()
+    private val itemCache = HashMap<String, List<MediaItem>>()
+    private val m3uCache = HashMap<String, List<MediaItem>>()
+
+    fun clear() {
+        catCache.clear()
+        itemCache.clear()
+        m3uCache.clear()
+    }
+
+    private suspend fun playlist(server: Server): List<MediaItem> = withContext(Dispatchers.IO) {
+        m3uCache[server.id]?.let { return@withContext it }
+        val body = Http.get(server.m3uUrl.trim(), 40000)
+        val list = M3uParser.parse(body)
+        if (list.isEmpty()) throw IllegalStateException("empty playlist")
+        m3uCache[server.id] = list
+        list
+    }
+
+    suspend fun categories(server: Server, tab: Tab): List<Category> = withContext(Dispatchers.IO) {
+        val key = "${server.id}|$tab"
+        catCache[key]?.let { return@withContext it }
+        val list = if (server.kind == ServerKind.M3U) {
+            playlist(server).mapNotNull { it.categoryId }.distinct().sorted()
+                .mapIndexed { i, name -> Category("g$i", name) }
+        } else {
+            XtreamApi(server).categories(tab)
+        }
+        catCache[key] = list
+        list
+    }
+
+    suspend fun items(server: Server, tab: Tab, categoryId: String?): List<MediaItem> = withContext(Dispatchers.IO) {
+        val key = "${server.id}|$tab|${categoryId ?: ""}"
+        itemCache[key]?.let { return@withContext it }
+        val list = if (server.kind == ServerKind.M3U) {
+            val all = playlist(server)
+            if (categoryId.isNullOrEmpty()) {
+                all
+            } else {
+                val name = categories(server, tab).firstOrNull { it.id == categoryId }?.name
+                all.filter { it.categoryId == name }
+            }
+        } else {
+            XtreamApi(server).items(tab, categoryId)
+        }
+        itemCache[key] = list
+        list
+    }
+
+    suspend fun seriesDetail(server: Server, seriesId: String): SeriesDetail = withContext(Dispatchers.IO) {
+        XtreamApi(server).seriesDetail(seriesId)
+    }
+
+    fun streamUrl(server: Server, item: MediaItem, episode: Episode?, format: String): String {
+        item.url?.let { return it }
+        val api = XtreamApi(server)
+        return when {
+            episode != null -> api.seriesUrl(episode.id, episode.ext)
+            item.tab == Tab.MOVIES -> api.vodUrl(item.id, item.ext ?: "mp4")
+            else -> api.liveUrl(item.id, if (format == "ts") "ts" else "m3u8")
+        }
+    }
+}

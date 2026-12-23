@@ -1,0 +1,3 @@
+-dontwarn org.jetbrains.annotations.**
+-keep class androidx.media3.** { *; }
+-keepclassmembers class com.wsalahe.xtreamplayer.** { *; }
