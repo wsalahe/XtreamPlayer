@@ -143,16 +143,38 @@ object Downloads {
         return root + uri.removePrefix("./")
     }
 
-    private fun headLength(url: String): Long = runCatching {
-        val conn = URL(url).openConnection() as HttpURLConnection
-        conn.requestMethod = "HEAD"
-        conn.connectTimeout = 15000
-        conn.readTimeout = 15000
-        conn.setRequestProperty("User-Agent", Http.userAgent)
-        val len = conn.contentLengthLong
-        conn.disconnect()
-        if (len > 0) len else 0L
-    }.getOrDefault(0L)
+    /**
+     * Size before download. Many IPTV panels answer HEAD with no length, so fall back to a
+     * one-byte range request and read the total out of Content-Range. A size he can see is the
+     * whole point of the quality sheet.
+     */
+    private fun headLength(url: String): Long {
+        runCatching {
+            val conn = URL(url).openConnection() as HttpURLConnection
+            conn.requestMethod = "HEAD"
+            conn.connectTimeout = 15000
+            conn.readTimeout = 15000
+            conn.setRequestProperty("User-Agent", Http.userAgent)
+            val len = conn.contentLengthLong
+            conn.disconnect()
+            if (len > 0) return len
+        }
+        runCatching {
+            val conn = URL(url).openConnection() as HttpURLConnection
+            conn.requestMethod = "GET"
+            conn.connectTimeout = 15000
+            conn.readTimeout = 15000
+            conn.setRequestProperty("User-Agent", Http.userAgent)
+            conn.setRequestProperty("Range", "bytes=0-0")
+            val range = conn.getHeaderField("Content-Range")
+            val len = conn.contentLengthLong
+            conn.disconnect()
+            val total = range?.substringAfter('/')?.toLongOrNull()
+            if (total != null && total > 0) return total
+            if (len > 0) return len
+        }
+        return 0L
+    }
 
     // ---------------------------------------------------------------- download
 
