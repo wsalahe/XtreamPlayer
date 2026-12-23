@@ -139,18 +139,27 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         load()
     }
 
+    private var loadToken = 0
+
     fun load() {
         val server = current ?: return
+        val myToken = ++loadToken
         loading = true
         error = null
+        items = emptyList()
         viewModelScope.launch {
             try {
                 val cats = Repo.categories(server, tab)
-                val list = Repo.items(server, tab, selectedCategory)
+                // A film or series catalogue is tens of thousands of entries; opening one category
+                // keeps the grid instant and keeps the phone's memory sane.
+                val wanted = selectedCategory ?: if (tab == Tab.LIVE) null else cats.firstOrNull()?.id
+                val list = Repo.items(server, tab, wanted)
+                if (myToken != loadToken) return@launch
                 categories = cats
+                selectedCategory = wanted
                 items = list
                 loading = false
-                if (selectedCategory == null) {
+                if (wanted == null) {
                     counts = counts + (tab to list.size)
                     val per = HashMap<String, Int>()
                     for (i in list) {
@@ -158,8 +167,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
                         per[key] = (per[key] ?: 0) + 1
                     }
                     catCounts = per
+                } else {
+                    catCounts = mapOf(wanted to list.size)
                 }
             } catch (e: Exception) {
+                if (myToken != loadToken) return@launch
                 loading = false
                 error = describeError(server, e)
             }
@@ -207,7 +219,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
 
     fun visibleItems(): List<MediaItem> {
-        var list = items
+        // a list from another tab must never render under this tab's header
+        var list = items.filter { it.tab == tab }
         if (favOnly) list = list.filter { isFav(it) }
         val q = query.trim()
         if (q.isNotEmpty()) list = list.filter { it.name.contains(q, ignoreCase = true) }
@@ -262,11 +275,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (countsLoaded) return
         countsLoaded = true
         viewModelScope.launch {
-            // movies first: the hero and the biggest tile both come from that one list,
-            // and the cached list is reused for the movies grid.
-            for (t in listOf(Tab.MOVIES, Tab.LIVE, Tab.SERIES)) {
-                runCatching { Repo.items(server, t, null) }.getOrNull()?.let { list ->
-                    counts = counts + (t to list.size)
+            for (t in listOf(Tab.LIVE, Tab.MOVIES, Tab.SERIES)) {
+                runCatching { Repo.count(server, t) }.getOrNull()?.let { n ->
+                    if (n > 0) counts = counts + (t to n)
                 }
             }
         }
@@ -279,9 +290,10 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (featuredLoaded) return
         featuredLoaded = true
         viewModelScope.launch {
-            val list = runCatching { Repo.items(server, Tab.MOVIES, null) }.getOrNull() ?: return@launch
-            featured = list.firstOrNull { !it.icon.isNullOrBlank() && !it.plot.isNullOrBlank() }
-                ?: list.firstOrNull { !it.icon.isNullOrBlank() }
+            val first = runCatching { Repo.categories(server, Tab.MOVIES) }.getOrNull()?.firstOrNull()?.id
+            val list = runCatching { Repo.items(server, Tab.MOVIES, first) }.getOrNull() ?: return@launch
+            featured = list.firstOrNull { !it.icon.isNullOrBlank() }
+                ?: list.firstOrNull()
         }
     }
 
@@ -352,10 +364,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         searching = true
         viewModelScope.launch {
             val out = ArrayList<MediaItem>()
-            // movies first: the hero and the biggest tile both come from that one list,
-            // and the cached list is reused for the movies grid.
             for (t in listOf(Tab.MOVIES, Tab.LIVE, Tab.SERIES)) {
-                runCatching { Repo.items(server, t, null) }.getOrNull()?.let { list ->
+                runCatching { Repo.index(server, t) }.getOrNull()?.let { list ->
                     out.addAll(list.filter { it.name.contains(q.trim(), ignoreCase = true) }.take(60))
                 }
             }

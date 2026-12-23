@@ -57,7 +57,7 @@ fun DownloadsScreen(vm: com.wsalahe.xtreamplayer.AppVm, onPlayFile: (DownloadTas
                     Modifier
                         .size(34.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF15151F))
+                        .background(Kasb.Card2)
                         .clickable { onBack() },
                     contentAlignment = Alignment.Center
                 ) { Text("›", style = MaterialTheme.typography.titleLarge, color = Kasb.Txt) }

@@ -8,11 +8,13 @@ object Repo {
     private val catCache = HashMap<String, List<Category>>()
     private val itemCache = HashMap<String, List<MediaItem>>()
     private val m3uCache = HashMap<String, List<MediaItem>>()
+    private val indexCache = HashMap<String, List<MediaItem>>()
 
     fun clear() {
         catCache.clear()
         itemCache.clear()
         m3uCache.clear()
+        indexCache.clear()
     }
 
     private suspend fun playlist(server: Server): List<MediaItem> = withContext(Dispatchers.IO) {
@@ -53,6 +55,21 @@ object Repo {
         }
         itemCache[key] = list
         list
+    }
+
+    /** Names and ids for the whole catalogue, read without building the JSON object graph. */
+    suspend fun index(server: Server, tab: Tab): List<MediaItem> = withContext(Dispatchers.IO) {
+        val key = "${server.id}|idx|$tab"
+        indexCache[key]?.let { return@withContext it }
+        val list = if (server.kind == ServerKind.M3U) playlist(server).filter { it.tab == tab }
+        else XtreamApi(server).itemsLite(tab)
+        indexCache[key] = list
+        list
+    }
+
+    suspend fun count(server: Server, tab: Tab): Int = withContext(Dispatchers.IO) {
+        if (server.kind == ServerKind.M3U) playlist(server).count { it.tab == tab }
+        else XtreamApi(server).countItems(tab)
     }
 
     suspend fun seriesDetail(server: Server, seriesId: String): SeriesDetail = withContext(Dispatchers.IO) {

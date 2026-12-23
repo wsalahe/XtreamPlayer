@@ -106,7 +106,7 @@ private fun BottomBar(tab: ShellTab, onTab: (ShellTab) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF191926), Color(0xFF0D0D14))))
+            .background(Brush.verticalGradient(listOf(Kasb.Card2, Kasb.Ink2)))
             .border(
                 1.dp,
                 Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.02f))),

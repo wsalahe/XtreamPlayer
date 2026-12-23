@@ -191,7 +191,7 @@ tap_text "الرئيسية" "back-home-1"
 expect "الأقسام" "home-again-1"
 
 tap_text "أفلام" "tile-movies" 0
-expect "الكل" "13-tile-movies"
+expect "المفضلة" "13-tile-movies"
 shot 13-tile-movies
 sleep 3
 shot 08-movies-grid
@@ -207,7 +207,7 @@ sleep 3
 tap_text "الرئيسية" "back-home-2"
 expect "الأقسام" "home-again-2"
 tap_text "مسلسلات" "tile-series" 0
-expect "الكل" "series-grid"
+expect "المفضلة" "series-grid"
 sleep 4
 tap_item "series-card" 700
 expect_any "10-series-detail" "الحلقات" "الموسم" "تشغيل"
@@ -249,7 +249,7 @@ sleep 3
 tap_text "الرئيسية" "home-for-downloads"
 expect "الأقسام" "home-for-downloads-ok"
 tap_text "أفلام" "tile-movies-2" 0
-expect "الكل" "movies-for-download"
+expect "المفضلة" "movies-for-download"
 sleep 3
 tap_item "movie-for-download" 700
 expect_any "detail-for-download" "القصة" "الأبطال" "تشغيل"

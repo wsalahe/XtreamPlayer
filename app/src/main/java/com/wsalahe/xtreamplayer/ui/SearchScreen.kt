@@ -57,7 +57,7 @@ fun SearchScreen(
                 Modifier
                     .size(38.dp)
                     .clip(RoundedCornerShape(13.dp))
-                    .background(androidx.compose.ui.graphics.Color(0xFF15151F))
+                    .background(Kasb.Card2)
                     .clickable { onBack() },
                 contentAlignment = Alignment.Center
             ) { Text("›", style = MaterialTheme.typography.titleLarge, color = Kasb.Txt) }
@@ -75,8 +75,8 @@ fun SearchScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Kasb.Amber,
                     unfocusedBorderColor = Kasb.Line,
-                    focusedContainerColor = androidx.compose.ui.graphics.Color(0xFF15151F),
-                    unfocusedContainerColor = androidx.compose.ui.graphics.Color(0xFF15151F),
+                    focusedContainerColor = Kasb.Card2,
+                    unfocusedContainerColor = Kasb.Card2,
                     focusedTextColor = Kasb.Txt,
                     unfocusedTextColor = Kasb.Txt,
                     cursorColor = Kasb.Amber

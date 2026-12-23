@@ -108,6 +108,93 @@ class XtreamApi(private val server: Server) {
         return if (tab == Tab.LIVE) out.sortedBy { if (it.num > 0) it.num else Int.MAX_VALUE } else out
     }
 
+
+    /**
+     * The VOD and series catalogues on a real line are 16 MB and 7 MB of JSON. Parsing those with
+     * org.json builds half a million strings at once and kills the app on a phone, so a light scan
+     * reads the fields we need straight out of the text and never materialises the object graph.
+     */
+    fun countItems(tab: Tab): Int {
+        val action = when (tab) {
+            Tab.LIVE -> "get_live_streams"
+            Tab.MOVIES -> "get_vod_streams"
+            Tab.SERIES -> "get_series"
+        }
+        val body = Http.get(apiUrl(action), 60000)
+        val key = if (tab == Tab.SERIES) "\"series_id\"" else "\"stream_id\""
+        var n = 0
+        var i = body.indexOf(key)
+        while (i >= 0) {
+            n++
+            i = body.indexOf(key, i + key.length)
+        }
+        return n
+    }
+
+    fun itemsLite(tab: Tab): List<MediaItem> {
+        val action = when (tab) {
+            Tab.LIVE -> "get_live_streams"
+            Tab.MOVIES -> "get_vod_streams"
+            Tab.SERIES -> "get_series"
+        }
+        val body = Http.get(apiUrl(action), 60000).trim()
+        if (!body.startsWith("[")) return emptyList()
+        val core = body.substring(1, body.length - 1)
+        val out = ArrayList<MediaItem>(8192)
+        var pos = 0
+        while (pos < core.length) {
+            val start = core.indexOf('{', pos)
+            if (start < 0) break
+            val sep = core.indexOf("},{", start)
+            val frag = if (sep < 0) core.substring(start) else core.substring(start, sep + 1)
+            pos = if (sep < 0) core.length else sep + 2
+            val id = if (tab == Tab.SERIES) field(frag, "series_id") else field(frag, "stream_id")
+            if (id.isNullOrEmpty() || id == "0") continue
+            val name = field(frag, "name")?.takeIf { it.isNotEmpty() } ?: field(frag, "title") ?: continue
+            out.add(
+                MediaItem(
+                    id = id,
+                    name = name,
+                    icon = field(frag, "stream_icon")?.ifEmpty { null }
+                        ?: field(frag, "cover")?.ifEmpty { null },
+                    categoryId = field(frag, "category_id")?.ifEmpty { null },
+                    ext = field(frag, "container_extension")?.ifEmpty { null },
+                    tab = tab
+                )
+            )
+        }
+        return out
+    }
+
+    private fun field(frag: String, key: String): String? {
+        val k = "\"" + key + "\""
+        var i = frag.indexOf(k)
+        if (i < 0) return null
+        i += k.length
+        while (i < frag.length && (frag[i] == ':' || frag[i].isWhitespace())) i++
+        if (i >= frag.length) return null
+        if (frag[i] != '"') {
+            val end = frag.indexOfAny(charArrayOf(',', '}'), i)
+            return frag.substring(i, if (end < 0) frag.length else end).trim().ifEmpty { null }
+        }
+        val sb = StringBuilder()
+        i++
+        while (i < frag.length && frag[i] != '"') {
+            val c = frag[i]
+            if (c == '\\' && i + 1 < frag.length) {
+                i++
+                when (val e = frag[i]) {
+                    'n' -> sb.append('\n')
+                    't' -> sb.append('\t')
+                    'r' -> sb.append('\r')
+                    else -> sb.append(e)
+                }
+            } else sb.append(c)
+            i++
+        }
+        return sb.toString()
+    }
+
     fun vodInfo(streamId: String): VodInfo? {
         val body = Http.get(apiUrl("get_vod_info", "&vod_id=" + enc(streamId)))
         val root = runCatching { JSONObject(body) }.getOrNull() ?: return null

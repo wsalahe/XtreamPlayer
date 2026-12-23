@@ -313,7 +313,7 @@ fun DetailOverlay(
                                     Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(14.dp))
-                                        .background(Color(0xFF15151F))
+                                        .background(Kasb.Card2)
                                         .border(1.dp, Color.White.copy(alpha = 0.07f), RoundedCornerShape(14.dp))
                                         .clickable { onPlay(ep) }
                                         .padding(horizontal = 12.dp, vertical = 12.dp),

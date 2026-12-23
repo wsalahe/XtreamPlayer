@@ -97,7 +97,7 @@ fun BrowseScreen(
                 Modifier
                     .size(38.dp)
                     .clip(RoundedCornerShape(13.dp))
-                    .background(Color(0xFF15151F))
+                    .background(Kasb.Card2)
                     .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(13.dp))
                     .clickable { vm.load() },
                 contentAlignment = Alignment.Center
@@ -120,8 +120,8 @@ fun BrowseScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Kasb.Amber,
                     unfocusedBorderColor = Kasb.Line,
-                    focusedContainerColor = Color(0xFF15151F),
-                    unfocusedContainerColor = Color(0xFF15151F),
+                    focusedContainerColor = Kasb.Card2,
+                    unfocusedContainerColor = Kasb.Card2,
                     focusedTextColor = Kasb.Txt,
                     unfocusedTextColor = Kasb.Txt,
                     cursorColor = Kasb.Amber
@@ -140,7 +140,9 @@ fun BrowseScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 40.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item { Chip(stringResource(R.string.all), vm.selectedCategory == null) { vm.selectCategory(null) } }
+            if (tab == Tab.LIVE) {
+                item { Chip(stringResource(R.string.all), vm.selectedCategory == null) { vm.selectCategory(null) } }
+            }
             item { Chip(stringResource(R.string.favourites), vm.favOnly) { vm.updateFavOnly(!vm.favOnly) } }
             items(vm.categories, key = { it.id }) { cat ->
                 val n = vm.catCounts[cat.id]
