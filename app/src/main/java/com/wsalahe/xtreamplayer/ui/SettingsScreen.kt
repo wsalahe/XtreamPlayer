@@ -79,7 +79,7 @@ fun SettingsContent(vm: AppVm, onOpenServers: () -> Unit, onAddServer: () -> Uni
         Text(stringResource(R.string.about), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.about_text), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(6.dp))
-        Text("v1.1.0", style = MaterialTheme.typography.labelSmall)
+        Text("v" + com.wsalahe.xtreamplayer.BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.height(30.dp))
     }
 }

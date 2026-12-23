@@ -80,7 +80,7 @@ tap_card() { # label — first card-sized clickable node in the content area
   for i in 1 2 3; do
     clear_dialogs
     dump /tmp/c.xml
-    pt=$($UI firstcard /tmp/c.xml 200 2050)
+    pt=$($UI firstcard /tmp/c.xml 200 2050 120)
     if [ -n "$pt" ]; then
       adb shell input tap $pt
       log "TAP  $label at $pt"

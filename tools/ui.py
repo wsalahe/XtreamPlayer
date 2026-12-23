@@ -50,14 +50,26 @@ def cmd_texts(root):
 
 
 def cmd_find(root, needle, index=0):
+    """Exact label first, then substring.
+
+    The home search card reads "search channels, movies and series", so a substring
+    search for a tab name lands on the search card and silently opens the wrong screen.
+    """
     if root is None:
         return
-    hits = []
+    exact, loose = [], []
+    want = needle.strip().lower()
     for node in root.iter("node"):
-        if needle.lower() in label(node).lower():
-            b = box(node)
-            if b:
-                hits.append(b)
+        b = box(node)
+        if not b:
+            continue
+        text = (node.get("text") or "").strip().lower()
+        desc = (node.get("content-desc") or "").strip().lower()
+        if text == want or desc == want:
+            exact.append(b)
+        elif want in text or want in desc:
+            loose.append(b)
+    hits = exact or loose
     if len(hits) > index:
         b = hits[index]
         print("%d %d" % ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
@@ -72,7 +84,7 @@ def cmd_has(root, needle):
     sys.exit(1)
 
 
-def cmd_firstcard(root, top=200, bottom=2100):
+def cmd_firstcard(root, top=200, bottom=2100, minh=150):
     """First clickable node that is card-sized and sits in the content area."""
     if root is None:
         return
@@ -85,7 +97,7 @@ def cmd_firstcard(root, top=200, bottom=2100):
             continue
         x1, y1, x2, y2 = b
         w, h = x2 - x1, y2 - y1
-        if h < 220 or w < 120:
+        if h < minh or w < 120:
             continue
         if y1 < top or y2 > bottom:
             continue
@@ -110,7 +122,8 @@ def main():
     elif cmd == "firstcard":
         top = int(sys.argv[3]) if len(sys.argv) > 3 else 200
         bottom = int(sys.argv[4]) if len(sys.argv) > 4 else 2100
-        cmd_firstcard(root, top, bottom)
+        minh = int(sys.argv[5]) if len(sys.argv) > 5 else 150
+        cmd_firstcard(root, top, bottom, minh)
 
 
 main()
