@@ -68,6 +68,8 @@ jobs:
           U: ${{ secrets.XT_USER }}
           P: ${{ secrets.XT_PASS }}
         run: |
+          # lengths only: enough to spot a secret that carries a stray newline or quote
+          echo "secret lengths host=${#H} user=${#U} pass=${#P}"
           B="http://$H"
           code=$(curl -s -m 30 -o /tmp/ui.json -w '%{http_code}' -A "XtreamPlayer/1.2" "$B/player_api.php?username=$U&password=$P")
           echo "player_api http=$code auth=$(python3 -c "import json;d=json.load(open('/tmp/ui.json'));print(d.get('user_info',{}).get('auth'))" 2>/dev/null || echo unreadable)"

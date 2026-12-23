@@ -259,7 +259,12 @@ fun ErrorBox(message: String?, onRetry: () -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             Text(
-                text = message ?: stringResource(R.string.server_error),
+                text = when (message) {
+                    "auth_rejected" -> stringResource(R.string.err_auth)
+                    "connection_busy" -> stringResource(R.string.err_busy)
+                    null -> stringResource(R.string.server_error)
+                    else -> message
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center
             )

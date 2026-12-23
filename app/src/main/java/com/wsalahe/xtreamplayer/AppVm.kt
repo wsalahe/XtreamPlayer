@@ -171,7 +171,10 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (info != null && info.limitReached) {
             return "connection_limit:${info.activeCons}:${info.maxConnections}"
         }
-        return e.message ?: "error"
+        val msg = e.message ?: "error"
+        if (msg.contains("401") || msg.contains("403")) return "auth_rejected"
+        if (msg.contains("458")) return "connection_busy"
+        return msg
     }
 
     fun addServer(server: Server): Server {

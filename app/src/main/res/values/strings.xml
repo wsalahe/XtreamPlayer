@@ -89,6 +89,8 @@
     <string name="empty_hint">جرّب قسم تاني أو غيّر البحث</string>
     <string name="port">البورت</string>
     <string name="host_only_hint">my-provider.com</string>
+    <string name="err_auth">الخط رفض بيانات الدخول. راجع اسم المستخدم وكلمة المرور.</string>
+    <string name="err_busy">الخط مشغول باتصال تاني. اقفل المشغّل التاني وجرب تاني.</string>
     <string name="plot">القصة</string>
     <string name="cast">الأبطال</string>
     <string name="director">الإخراج</string>

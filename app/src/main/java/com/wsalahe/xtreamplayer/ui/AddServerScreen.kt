@@ -154,7 +154,7 @@ fun AddServerScreen(
                         kind = kind,
                         host = withPort,
                         username = user.trim(),
-                        password = pass,
+                        password = pass.trimEnd { it == '\n' || it == '\r' || it == ' ' },
                         m3uUrl = link.trim(),
                         liveFormat = format
                     )
