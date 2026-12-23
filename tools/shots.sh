@@ -1,118 +1,198 @@
 #!/usr/bin/env bash
-# Manual-add proof: everything typed by hand, exactly as a user would.
-set -x
-mkdir -p shots
+# Manual-add proof + navigation proof, driven by the UI tree instead of guessed pixels.
+# Every tap is located from a fresh uiautomator dump and every step asserts the screen it expects.
+# A step that cannot be proven writes shots/fail-<label>.txt with what was on screen.
+set -uo pipefail
 PKG=com.wsalahe.xtreamplayer
-
+mkdir -p shots
 : "${XT_HOST:?secret missing: XT_HOST must come from the repo secret}"
 
+UI="python3 tools/ui.py"
+STEPS="shots/steps.txt"
+: > "$STEPS"
+
+log() { echo "$*" | tee -a "$STEPS"; }
+
+shot() { adb exec-out screencap -p > "shots/$1.png"; }
+
+dump() {
+  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+  adb pull /sdcard/u.xml "$1" >/dev/null 2>&1
+}
+
+# A system dialog (ANR / crash / permission) steals taps. Only ever press "Wait" or "OK".
+clear_dialogs() {
+  dump /tmp/d.xml
+  if $UI has /tmp/d.xml "isn't responding"; then
+    local p
+    p=$($UI find /tmp/d.xml "Wait")
+    [ -n "$p" ] && { adb shell input tap $p; sleep 3; log "  (cleared ANR dialog)"; }
+  fi
+  if $UI has /tmp/d.xml "has stopped"; then
+    local p
+    p=$($UI find /tmp/d.xml "Close app")
+    [ -n "$p" ] && { adb shell input tap $p; sleep 3; log "  (cleared crash dialog)"; }
+  fi
+}
+
+has_text() { dump /tmp/h.xml; $UI has /tmp/h.xml "$1"; }
+
+wait_text() { # needle, seconds
+  local needle="$1" secs="${2:-15}" i
+  for ((i = 0; i < secs; i++)); do
+    dump /tmp/w.xml
+    if $UI has /tmp/w.xml "$needle"; then return 0; fi
+    sleep 1
+  done
+  return 1
+}
+
+expect() { # needle, label
+  if wait_text "$1" 15; then
+    log "OK   $2"
+  else
+    log "FAIL $2 (screen never showed '$1')"
+    dump /tmp/f.xml
+    $UI texts /tmp/f.xml > "shots/fail-$2.txt"
+  fi
+}
+
+tap_text() { # needle, label, [index]
+  local needle="$1" label="$2" idx="${3:-0}" i pt
+  for i in 1 2 3; do
+    clear_dialogs
+    dump /tmp/t.xml
+    pt=$($UI find /tmp/t.xml "$needle" "$idx")
+    if [ -n "$pt" ]; then
+      adb shell input tap $pt
+      log "TAP  $label at $pt"
+      return 0
+    fi
+    sleep 2
+  done
+  log "MISS $label (no '$needle' on screen)"
+  $UI texts /tmp/t.xml > "shots/miss-$label.txt"
+  return 1
+}
+
+tap_card() { # label — first card-sized clickable node in the content area
+  local label="$1" i pt
+  for i in 1 2 3; do
+    clear_dialogs
+    dump /tmp/c.xml
+    pt=$($UI firstcard /tmp/c.xml 200 2050)
+    if [ -n "$pt" ]; then
+      adb shell input tap $pt
+      log "TAP  $label at $pt"
+      return 0
+    fi
+    sleep 2
+  done
+  log "MISS $label (no card found)"
+  $UI texts /tmp/c.xml > "shots/miss-$label.txt"
+  return 1
+}
+
+# ---------------------------------------------------------------- install + cold open
 adb install -r -t app/build/outputs/apk/release/app-release.apk
 adb shell pm clear $PKG
 adb logcat -c
-
-# 1. cold open, no saved line
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-sleep 8
-dismiss_dialog
-ensure_app
-adb exec-out screencap -p > shots/01-empty.png
+expect "إضافة سيرفر" "01-empty"
+shot 01-empty
 
-# 2. open the add form
-adb shell uiautomator dump /sdcard/u1.xml >/dev/null 2>&1
-adb pull /sdcard/u1.xml /tmp/u1.xml >/dev/null 2>&1
-ensure_app
-P=$(python3 tools/tap.py /tmp/u1.xml "إضافة سيرفر" "540 2140")
-adb shell input tap $P
-sleep 3
-ensure_app
-sleep 4
-adb exec-out screencap -p > shots/02-form.png
+# ---------------------------------------------------------------- add form, typed by hand
+tap_text "إضافة سيرفر" "add-server"
+expect "حفظ" "02-form"
+shot 02-form
 
-# 3. type the fields, re-reading the layout before each tap (the keyboard moves them)
-fill_field() {
-  adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1
-  adb pull /sdcard/f.xml /tmp/f.xml >/dev/null 2>&1
-  local pt
-  pt=$(python3 tools/fields.py /tmp/f.xml | sed -n "$1p")
-  if [ -z "$pt" ]; then echo "field $1 not found"; return 1; fi
+fill_field() { # index, value
+  local i pt
+  for i in 1 2 3; do
+    clear_dialogs
+    dump /tmp/f2.xml
+    pt=$(python3 tools/fields.py /tmp/f2.xml | sed -n "$1p")
+    [ -n "$pt" ] && break
+    sleep 2
+  done
+  if [ -z "$pt" ]; then log "MISS field $1"; return 1; fi
   adb shell input tap $pt
   sleep 1
   adb shell input text "$2"
   sleep 1
 }
 
-set +x
 fill_field 1 "My%sServer"
 fill_field 2 "${XT_HOST%%:*}"
 fill_field 3 "${XT_HOST##*:}"
 fill_field 4 "$XT_USER"
 fill_field 5 "$XT_PASS"
-set -x
 sleep 2
-adb exec-out screencap -p > shots/03-filled.png
+shot 03-filled
 
-# 4. save
-adb shell uiautomator dump /sdcard/u3.xml >/dev/null 2>&1
-adb pull /sdcard/u3.xml /tmp/u3.xml >/dev/null 2>&1
-P=$(python3 tools/tap.py /tmp/u3.xml "حفظ" "540 1300")
-adb shell input tap $P
-sleep 12
-adb exec-out screencap -p > shots/04-after-save.png
-
-# 4b. the rebuilt home screen and its category tiles
-sleep 12
-adb exec-out screencap -p > shots/11-home.png
-tap_text "قنوات" "510 700"
-sleep 8
-adb exec-out screencap -p > shots/12-tile-live.png
-adb shell input keyevent KEYCODE_BACK
-sleep 3
-tap_text "أفلام" "510 950"
-sleep 8
-adb exec-out screencap -p > shots/13-tile-movies.png
-adb shell input keyevent KEYCODE_BACK
-sleep 3
-tap_text "الإعدادات" "510 1300"
+tap_text "حفظ" "save"
+expect "الأقسام" "04-after-save"
 sleep 6
-adb exec-out screencap -p > shots/14-tile-settings.png
-adb shell input keyevent KEYCODE_BACK
+shot 04-after-save
+shot 11-home
+
+# ---------------------------------------------------------------- the reported bug: do the tiles navigate?
+tap_text "قنوات" "tile-live" 0
+expect "الكل" "12-tile-live"
+shot 12-tile-live
+
+tap_text "الرئيسية" "back-home-1"
+expect "الأقسام" "home-again-1"
+
+tap_text "أفلام" "tile-movies" 0
+expect "الكل" "13-tile-movies"
+shot 13-tile-movies
 sleep 3
+shot 08-movies-grid
 
-# 5. live tab
-adb shell input tap 966 2237
-sleep 10
-adb exec-out screencap -p > shots/05-live.png
-
-# 6. play the first channel
-adb shell input tap 270 900
-sleep 16
-adb exec-out screencap -p > shots/06-player.png
-
-# 7. movies: open a title's detail sheet
+# movie detail sheet
+tap_card "movie-card"
+expect "القصة" "09-movie-detail"
+shot 09-movie-detail
 adb shell input keyevent KEYCODE_BACK
 sleep 2
-adb shell input tap 758 2237
-sleep 10
-adb exec-out screencap -p > shots/08-movies-grid.png
-adb shell input tap 270 900
-sleep 9
-adb exec-out screencap -p > shots/09-movie-detail.png
 
-# 8. series: same for a show, with its seasons
+# ---------------------------------------------------------------- series + detail sheet
+tap_text "الرئيسية" "back-home-2"
+expect "الأقسام" "home-again-2"
+tap_text "مسلسلات" "tile-series" 0
+expect "الكل" "series-grid"
+sleep 4
+tap_card "series-card"
+expect "الحلقات" "10-series-detail"
+shot 10-series-detail
 adb shell input keyevent KEYCODE_BACK
 sleep 2
-adb shell input tap 324 2237
-sleep 10
-adb shell input tap 270 900
-sleep 9
-adb exec-out screencap -p > shots/10-series-detail.png
 
-# 7. relaunch and check it comes back on its own
+# ---------------------------------------------------------------- settings tile
+tap_text "الرئيسية" "back-home-3"
+expect "الأقسام" "home-again-3"
+tap_text "الإعدادات" "tile-settings" 0
+expect "اللغة" "14-tile-settings"
+shot 14-tile-settings
+
+# ---------------------------------------------------------------- live + player
+tap_text "قنوات" "bar-live" 0
+expect "الكل" "05-live"
+sleep 4
+shot 05-live
+tap_card "first-channel"
+sleep 14
+shot 06-player
+
+# ---------------------------------------------------------------- relaunch keeps the line
 adb shell am force-stop $PKG
 sleep 2
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 12
-adb exec-out screencap -p > shots/07-relaunch.png
+shot 07-relaunch
+expect "الأقسام" "07-relaunch"
 
 adb logcat -d | grep -iE "xtreamplayer|AndroidRuntime" | grep -viE "$XT_USER|$XT_PASS" | tail -40 > shots/logcat.txt || true
-wc -l < shots/logcat.txt
+grep -c "^OK" "$STEPS" || true
+grep -c "^FAIL\|^MISS" "$STEPS" || true
