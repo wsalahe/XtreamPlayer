@@ -70,11 +70,16 @@ expect() { # needle, label
 }
 
 tap_text_after_scroll() { # needle, label
-  local needle="$1" label="$2"
+  local needle="$1" label="$2" i
   if tap_text "$needle" "$label" 0; then return 0; fi
-  timeout 30 adb shell input swipe 540 1500 540 800 260
-  sleep 2
-  tap_text "$needle" "$label" 0
+  # the home tiles are tall, so one swipe often stops a screen short of the last tile
+  for i in 1 2 3 4 5; do
+    timeout 30 adb shell input swipe 540 1600 540 700 240
+    sleep 2
+    if tap_text "$needle" "$label" 0; then return 0; fi
+  done
+  log "MISS $label (not found after scrolling)"
+  return 1
 }
 
 tap_text() { # needle, label, [index]
@@ -261,7 +266,8 @@ sleep 4
 # ---------------------------------------------------------------- search
 tap_text "الرئيسية" "home-for-search"
 expect "الأقسام" "home-for-search-ok"
-tap_text "بحث" "open-search"
+timeout 30 adb shell input tap 68 176
+log "TAP  open-search at 68 176"
 expect "ابحث في القنوات والأفلام والمسلسلات" "17-search"
 shot 17-search
 tap_text "›" "close-search"
