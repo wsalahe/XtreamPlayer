@@ -257,10 +257,24 @@ shot 05-live
 tap_item "first-channel" 700
 sleep 14
 shot 06-player
-timeout 30 adb shell input keyevent KEYCODE_BACK
-sleep 2
-timeout 30 adb shell input keyevent KEYCODE_BACK
-sleep 2
+leave_player() {
+  local i
+  for i in 1 2 3 4; do
+    timeout 30 adb shell input keyevent KEYCODE_BACK
+    sleep 3
+    dump /tmp/lp.xml
+    if $UI has /tmp/lp.xml "الأقسام" || $UI has /tmp/lp.xml "الرئيسية"; then
+      log "OK   left-player (try $i)"
+      return 0
+    fi
+  done
+  log "WARN still in the player, relaunching the app"
+  timeout 30 adb shell am force-stop com.wsalahe.xtreamplayer
+  sleep 2
+  timeout 30 adb shell monkey -p com.wsalahe.xtreamplayer -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 8
+}
+leave_player
 sleep 4
 
 # ---------------------------------------------------------------- search
