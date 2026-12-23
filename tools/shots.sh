@@ -59,6 +59,25 @@ adb shell input tap $P
 sleep 12
 adb exec-out screencap -p > shots/04-after-save.png
 
+# 4b. the rebuilt home screen and its category tiles
+sleep 12
+adb exec-out screencap -p > shots/11-home.png
+tap_text "قنوات" "510 700"
+sleep 8
+adb exec-out screencap -p > shots/12-tile-live.png
+adb shell input keyevent KEYCODE_BACK
+sleep 3
+tap_text "أفلام" "510 950"
+sleep 8
+adb exec-out screencap -p > shots/13-tile-movies.png
+adb shell input keyevent KEYCODE_BACK
+sleep 3
+tap_text "الإعدادات" "510 1300"
+sleep 6
+adb exec-out screencap -p > shots/14-tile-settings.png
+adb shell input keyevent KEYCODE_BACK
+sleep 3
+
 # 5. live tab
 adb shell input tap 966 2237
 sleep 10
