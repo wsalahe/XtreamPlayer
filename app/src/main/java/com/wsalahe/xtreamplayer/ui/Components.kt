@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
@@ -49,6 +50,20 @@ import coil.compose.AsyncImage
 import com.wsalahe.xtreamplayer.R
 import com.wsalahe.xtreamplayer.data.MediaItem
 import androidx.compose.ui.res.stringResource
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 
 @Composable
 fun GradientButton(
@@ -363,4 +378,220 @@ fun RoundIconButton(modifier: Modifier = Modifier, size: Int = 44, onClick: () -
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center
     ) { content() }
+}
+
+// ------------------------------------------------------------------ card system
+// One card family for the whole app: same radius, a surface with depth instead of a flat
+// rectangle, a hairline edge that catches light at the top, and one accent per section.
+
+object CardShape {
+    val radius = 20.dp
+    val inner = 12.dp
+}
+
+enum class Glyph { LIVE, MOVIES, SERIES, FAV, SERVERS, SETTINGS, MOST, SEARCH }
+
+@Composable
+fun KasbCard(
+    modifier: Modifier = Modifier,
+    accent: Color? = null,
+    radius: Dp = CardShape.radius,
+    onClick: (() -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(14.dp),
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.972f else 1f,
+        animationSpec = spring(dampingRatio = 0.42f, stiffness = 1200f),
+        label = "cardScale"
+    )
+    val lift by animateDpAsState(
+        targetValue = if (pressed) 1.dp else 6.dp,
+        animationSpec = spring(dampingRatio = 0.65f, stiffness = 700f),
+        label = "cardLift"
+    )
+    val shape = RoundedCornerShape(radius)
+    val glow = accent ?: Color.Black
+    Box(
+        modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .shadow(
+                elevation = lift,
+                shape = shape,
+                clip = false,
+                ambientColor = glow.copy(alpha = 0.45f),
+                spotColor = glow.copy(alpha = 0.5f)
+            )
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(Brush.verticalGradient(listOf(Color(0xFF17171F), Color(0xFF0C0C11))))
+                .drawBehind {
+                    if (accent != null) {
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(accent.copy(alpha = 0.20f), Color.Transparent),
+                                startY = 0f,
+                                endY = size.height * 0.85f
+                            )
+                        )
+                    }
+                }
+                .border(
+                    width = if (focused) 2.dp else 1.dp,
+                    brush = if (focused) Brush.verticalGradient(listOf(Kasb.Teal, Kasb.Teal))
+                    else Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.18f),
+                            Color.White.copy(alpha = 0.04f),
+                            Kasb.Line
+                        )
+                    ),
+                    shape = shape
+                )
+                .then(
+                    if (onClick != null)
+                        Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                    else Modifier
+                )
+        ) {
+            Column(Modifier.padding(contentPadding), content = content)
+        }
+    }
+}
+
+@Composable
+fun CountChip(text: String, accent: Color) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(accent.copy(alpha = 0.16f))
+            .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+    ) {
+        Text(text, style = MaterialTheme.typography.labelSmall, color = accent, fontSize = 11.sp, maxLines = 1)
+    }
+}
+
+/** Line icons drawn here, so no stock icon pack shows through the interface. */
+@Composable
+fun SectionGlyph(glyph: Glyph, tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(width = w * 0.085f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (glyph) {
+            Glyph.LIVE -> {
+                drawRoundRect(
+                    color = tint,
+                    topLeft = Offset(w * 0.08f, h * 0.14f),
+                    size = Size(w * 0.84f, h * 0.60f),
+                    cornerRadius = CornerRadius(w * 0.14f, w * 0.14f),
+                    style = stroke
+                )
+                drawLine(tint, Offset(w * 0.36f, h * 0.90f), Offset(w * 0.64f, h * 0.90f), stroke.width, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.50f, h * 0.74f), Offset(w * 0.50f, h * 0.90f), stroke.width, StrokeCap.Round)
+                drawCircle(tint, radius = w * 0.045f, center = Offset(w * 0.30f, h * 0.44f))
+            }
+            Glyph.MOVIES -> {
+                drawRoundRect(
+                    color = tint,
+                    topLeft = Offset(w * 0.10f, h * 0.18f),
+                    size = Size(w * 0.80f, h * 0.64f),
+                    cornerRadius = CornerRadius(w * 0.12f, w * 0.12f),
+                    style = stroke
+                )
+                drawLine(tint, Offset(w * 0.34f, h * 0.18f), Offset(w * 0.34f, h * 0.82f), stroke.width * 0.8f, StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.66f, h * 0.18f), Offset(w * 0.66f, h * 0.82f), stroke.width * 0.8f, StrokeCap.Round)
+                val p = Path().apply {
+                    moveTo(w * 0.44f, h * 0.40f)
+                    lineTo(w * 0.58f, h * 0.50f)
+                    lineTo(w * 0.44f, h * 0.60f)
+                    close()
+                }
+                drawPath(p, tint)
+            }
+            Glyph.SERIES -> {
+                for (i in 0..2) {
+                    val y = h * (0.24f + i * 0.20f)
+                    drawRoundRect(
+                        color = tint,
+                        topLeft = Offset(w * (0.14f + i * 0.06f), y),
+                        size = Size(w * (0.72f - i * 0.12f), h * 0.14f),
+                        cornerRadius = CornerRadius(w * 0.06f, w * 0.06f),
+                        style = stroke
+                    )
+                }
+            }
+            Glyph.FAV -> {
+                val p = Path()
+                val cx = w / 2
+                val cy = h * 0.52f
+                val outer = w * 0.42f
+                val inner = outer * 0.46f
+                for (i in 0 until 10) {
+                    val r = if (i % 2 == 0) outer else inner
+                    val a = (-90.0 + i * 36.0) * Math.PI / 180.0
+                    val x = (cx + r * Math.cos(a)).toFloat()
+                    val y = (cy + r * Math.sin(a)).toFloat()
+                    if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
+                }
+                p.close()
+                drawPath(p, tint, style = stroke)
+            }
+            Glyph.SERVERS -> {
+                for (i in 0..1) {
+                    val y = h * (0.16f + i * 0.40f)
+                    drawRoundRect(
+                        color = tint,
+                        topLeft = Offset(w * 0.12f, y),
+                        size = Size(w * 0.76f, h * 0.28f),
+                        cornerRadius = CornerRadius(w * 0.08f, w * 0.08f),
+                        style = stroke
+                    )
+                    drawCircle(tint, radius = w * 0.045f, center = Offset(w * 0.28f, y + h * 0.14f))
+                }
+            }
+            Glyph.SETTINGS -> {
+                drawCircle(tint, radius = w * 0.20f, center = Offset(w / 2, h / 2), style = stroke)
+                for (i in 0 until 8) {
+                    val a = i * 45.0 * Math.PI / 180.0
+                    val r1 = w * 0.28f
+                    val r2 = w * 0.42f
+                    drawLine(
+                        tint,
+                        Offset((w / 2 + r1 * Math.cos(a)).toFloat(), (h / 2 + r1 * Math.sin(a)).toFloat()),
+                        Offset((w / 2 + r2 * Math.cos(a)).toFloat(), (h / 2 + r2 * Math.sin(a)).toFloat()),
+                        stroke.width,
+                        StrokeCap.Round
+                    )
+                }
+            }
+            Glyph.MOST -> {
+                val barW = w * 0.16f
+                val heights = listOf(0.36f, 0.62f, 0.46f)
+                heights.forEachIndexed { i, frac ->
+                    val x = w * (0.18f + i * 0.24f)
+                    drawRoundRect(
+                        color = tint,
+                        topLeft = Offset(x, h * (0.86f - frac)),
+                        size = Size(barW, h * frac),
+                        cornerRadius = CornerRadius(barW * 0.4f, barW * 0.4f)
+                    )
+                }
+            }
+            Glyph.SEARCH -> {
+                drawCircle(tint, radius = w * 0.30f, center = Offset(w * 0.44f, h * 0.42f), style = stroke)
+                drawLine(tint, Offset(w * 0.64f, h * 0.62f), Offset(w * 0.86f, h * 0.84f), stroke.width, StrokeCap.Round)
+            }
+        }
+    }
 }

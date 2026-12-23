@@ -3,12 +3,10 @@ package com.wsalahe.xtreamplayer.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,10 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,55 +86,67 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 14.dp)
     ) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
 
-        // 1. header card
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF191634), Color(0xFF0C0C11))))
-                .border(1.dp, Kasb.Line, RoundedCornerShape(22.dp))
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                Modifier
-                    .size(46.dp)
-                    .clip(CircleShape)
-                    .background(Kasb.Accent),
-                contentAlignment = Alignment.Center
-            ) {
-                Text((vm.profileName.ifBlank { "W" }).take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = Color.White)
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.labelSmall, color = Kasb.Teal, fontSize = 11.sp)
-                Text(
-                    "$greeting ${vm.profileName.ifBlank { "Waleed" }}",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontSize = 20.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(clock, style = MaterialTheme.typography.labelSmall)
+        // 1. header card: who you are, what time it is, whether the line is up
+        KasbCard(accent = Kasb.Vio, contentPadding = PaddingValues(16.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(Kasb.Accent)
+                        .border(1.dp, Color.White.copy(alpha = 0.22f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        (vm.profileName.ifBlank { "W" }).take(1).uppercase(),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.labelSmall, color = Kasb.Teal, fontSize = 11.sp)
+                    Text(
+                        "$greeting ${vm.profileName.ifBlank { "Waleed" }}",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontSize = 20.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(clock, style = MaterialTheme.typography.labelSmall)
+                }
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (info?.active == true) Kasb.Teal.copy(alpha = 0.14f) else Kasb.Red.copy(alpha = 0.14f))
+                        .border(
+                            1.dp,
+                            if (info?.active == true) Kasb.Teal.copy(alpha = 0.35f) else Kasb.Red.copy(alpha = 0.35f),
+                            RoundedCornerShape(10.dp)
+                        )
+                        .padding(horizontal = 9.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = if (info == null) stringResource(R.string.status_unknown) else stringResource(R.string.connected_ok),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.5.sp,
+                        color = if (info?.active == true) Kasb.Teal else Kasb.Red
+                    )
+                }
             }
         }
 
         Spacer(Modifier.height(12.dp))
 
-        // 2. server card
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(Kasb.Card)
-                .border(1.dp, Kasb.Line, RoundedCornerShape(20.dp))
-                .padding(14.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        // 2. server card: the line, its connections, and the way to another one
+        KasbCard(accent = Kasb.Blue) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                SectionGlyph(Glyph.SERVERS, Kasb.Blue, Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(server?.name ?: "—", style = MaterialTheme.typography.titleMedium, fontSize = 15.sp)
+                    Text(server?.name ?: "—", style = MaterialTheme.typography.titleMedium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier
@@ -158,18 +164,19 @@ fun HomeScreen(
                         )
                     }
                 }
-                IconTap(onClick = { server?.let { vm.refreshStatus(it) } }) {
-                    Icon(Icons.Filled.Refresh, contentDescription = null, tint = Kasb.Mut, modifier = Modifier.size(18.dp))
-                }
-                Spacer(Modifier.width(8.dp))
-                GhostButton(text = stringResource(R.string.switch_server), modifier = Modifier.height(36.dp), onClick = onOpenServers)
+                GhostButton(
+                    text = stringResource(R.string.switch_server),
+                    modifier = Modifier.height(34.dp),
+                    onClick = onOpenServers
+                )
             }
             Spacer(Modifier.height(10.dp))
             Row(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Kasb.Card2)
+                    .background(Color(0xFF101017))
+                    .border(1.dp, Kasb.Line, RoundedCornerShape(12.dp))
                     .clickable { onOpenServers() }
                     .padding(horizontal = 12.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -188,27 +195,20 @@ fun HomeScreen(
         Spacer(Modifier.height(12.dp))
 
         // 3. search
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(Kasb.Card)
-                .border(1.dp, Kasb.Line, RoundedCornerShape(16.dp))
-                .clickable { onSearch() }
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(Icons.Filled.Search, contentDescription = null, tint = Kasb.Mut, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.search_all), style = MaterialTheme.typography.bodyMedium)
+        KasbCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp), onClick = onSearch) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                SectionGlyph(Glyph.SEARCH, Kasb.Mut, Modifier.size(18.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.search_all), style = MaterialTheme.typography.bodyMedium)
+            }
         }
 
         // 4. continue watching
         if (vm.history.isNotEmpty()) {
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(20.dp))
             SectionTitle(stringResource(R.string.continue_watching), vm.history.size.toString())
             Spacer(Modifier.height(10.dp))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(vm.history.take(12), key = { it.serverId + it.key }) { entry ->
                     WideContinueCard(entry, onResume = { onResume(entry) }, onRestart = { onRestart(entry) })
                 }
@@ -216,60 +216,63 @@ fun HomeScreen(
         }
 
         // 5. categories
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(20.dp))
         SectionTitle(stringResource(R.string.categories), "")
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             CategoryTile(
                 name = stringResource(R.string.live),
                 count = vm.counts[Tab.LIVE],
                 accent = Kasb.Teal,
-                glyph = "TV",
+                glyph = Glyph.LIVE,
                 modifier = Modifier.weight(1f)
             ) { onGoTab(ShellTab.LIVE) }
             CategoryTile(
                 name = stringResource(R.string.movies),
                 count = vm.counts[Tab.MOVIES],
                 accent = Kasb.Blue,
-                glyph = "▤",
+                glyph = Glyph.MOVIES,
                 modifier = Modifier.weight(1f)
             ) { onGoTab(ShellTab.MOVIES) }
         }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             CategoryTile(
                 name = stringResource(R.string.series),
                 count = vm.counts[Tab.SERIES],
                 accent = Kasb.Vio,
-                glyph = "≡",
+                glyph = Glyph.SERIES,
                 modifier = Modifier.weight(1f)
             ) { onGoTab(ShellTab.SERIES) }
             CategoryTile(
                 name = stringResource(R.string.favourites),
                 count = vm.favItems.size,
                 accent = Kasb.Gold,
-                glyph = "★",
+                glyph = Glyph.FAV,
                 modifier = Modifier.weight(1f)
-            ) { onGoTab(ShellTab.LIVE) }
+            ) {
+                vm.updateFavOnly(true)
+                onGoTab(ShellTab.LIVE)
+            }
         }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             CategoryTile(
-                name = stringResource(R.string.most_watched),
-                count = vm.history.size,
+                name = stringResource(R.string.servers),
+                count = vm.servers.size,
                 accent = Kasb.Red,
-                glyph = "▶",
+                glyph = Glyph.SERVERS,
                 modifier = Modifier.weight(1f)
-            ) { onGoTab(ShellTab.HOME) }
+            ) { onOpenServers() }
             CategoryTile(
                 name = stringResource(R.string.settings),
                 count = null,
                 accent = Kasb.Mut,
-                glyph = "⚙",
+                glyph = Glyph.SETTINGS,
                 modifier = Modifier.weight(1f)
             ) { onGoTab(ShellTab.SETTINGS) }
         }
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(28.dp))
     }
 }
 
@@ -286,28 +289,9 @@ fun SectionTitle(title: String, count: String) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         if (count.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Kasb.AccentSoft)
-                    .padding(horizontal = 7.dp, vertical = 2.dp)
-            ) {
-                Text(count, style = MaterialTheme.typography.labelSmall, color = Kasb.Teal, fontSize = 11.sp)
-            }
+            CountChip(count, Kasb.Teal)
         }
     }
-}
-
-@Composable
-private fun IconTap(onClick: () -> Unit, content: @Composable () -> Unit) {
-    Box(
-        Modifier
-            .size(34.dp)
-            .clip(CircleShape)
-            .background(Kasb.Card2)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) { content() }
 }
 
 @Composable
@@ -315,72 +299,41 @@ private fun CategoryTile(
     name: String,
     count: Int?,
     accent: Color,
-    glyph: String,
+    glyph: Glyph,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val pressed by interaction.collectIsPressedAsState()
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        if (pressed) Color(0xFF1A1A24) else Color(0xFF13131B),
-                        Kasb.Card
-                    )
-                )
-            )
-            .border(if (focused) 2.dp else 1.dp, if (focused) Kasb.Teal else Kasb.Line, RoundedCornerShape(18.dp))
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(14.dp)
-    ) {
+    KasbCard(modifier = modifier.height(134.dp), accent = accent, onClick = onClick, contentPadding = PaddingValues(14.dp)) {
         Box(
             Modifier
                 .size(38.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.35f), accent.copy(alpha = 0.12f)))),
+                .background(accent.copy(alpha = 0.14f))
+                .border(1.dp, accent.copy(alpha = 0.26f), RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center
         ) {
-            Text(glyph, style = MaterialTheme.typography.titleMedium, color = accent, fontSize = 15.sp)
+            SectionGlyph(glyph, accent, Modifier.size(20.dp))
         }
-        Spacer(Modifier.height(10.dp))
-        Text(name, style = MaterialTheme.typography.titleMedium, fontSize = 14.5.sp)
-        Spacer(Modifier.height(4.dp))
-        Box(
-            Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .background(accent.copy(alpha = 0.14f))
-                .padding(horizontal = 8.dp, vertical = 2.dp)
-        ) {
-            Text(
-                text = count?.toString() ?: "—",
-                style = MaterialTheme.typography.labelSmall,
-                color = accent,
-                fontSize = 11.sp
-            )
-        }
+        Spacer(Modifier.weight(1f))
+        Text(name, style = MaterialTheme.typography.titleMedium, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(6.dp))
+        CountChip(count?.toString() ?: "—", accent)
     }
 }
 
 @Composable
 private fun WideContinueCard(entry: HistoryEntry, onResume: () -> Unit, onRestart: () -> Unit) {
-    Column(
-        Modifier
-            .width(300.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Kasb.Card)
-            .border(1.dp, Kasb.Line, RoundedCornerShape(16.dp))
-            .padding(10.dp)
+    KasbCard(
+        modifier = Modifier.width(304.dp),
+        accent = Kasb.Teal,
+        contentPadding = PaddingValues(10.dp)
     ) {
-        Row {
+        Row(Modifier.fillMaxWidth()) {
             Box(
                 Modifier
                     .size(width = 66.dp, height = 96.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Kasb.Card2)
+                    .background(Kasb.Ink2)
             ) {
                 if (entry.icon != null) {
                     AsyncImage(
@@ -403,7 +356,7 @@ private fun WideContinueCard(entry: HistoryEntry, onResume: () -> Unit, onRestar
                     style = MaterialTheme.typography.labelSmall,
                     fontSize = 10.5.sp
                 )
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.height(6.dp))
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -418,12 +371,12 @@ private fun WideContinueCard(entry: HistoryEntry, onResume: () -> Unit, onRestar
                             .background(Kasb.Teal)
                     )
                 }
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(4.dp))
                 Text("${(entry.progress * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = Kasb.Teal)
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(9.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             GhostButton(text = stringResource(R.string.resume), modifier = Modifier.weight(1f).height(34.dp), onClick = onResume)
             GhostButton(text = stringResource(R.string.restart), modifier = Modifier.weight(1f).height(34.dp), onClick = onRestart)
         }
