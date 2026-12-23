@@ -62,6 +62,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
 
     /** One strong title for the home hero: real art, real plot, straight from the provider. */
     var featured by mutableStateOf<MediaItem?>(null)
+
+    /** True while a detail sheet covers the screen, so the shell can step out of its way. */
+    var detailOpen by mutableStateOf(false)
     var catCounts by mutableStateOf<Map<String, Int>>(emptyMap())
         private set
     var language by mutableStateOf(store.language())

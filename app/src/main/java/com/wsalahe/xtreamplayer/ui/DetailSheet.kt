@@ -74,6 +74,16 @@ fun DetailOverlay(
     var picked by remember(item.id) { mutableStateOf(0) }
     val context = androidx.compose.ui.platform.LocalContext.current
 
+    // the sheet owns the back button while it is open, otherwise back leaves the app
+    androidx.activity.compose.BackHandler(enabled = true) {
+        if (showPicker) showPicker = false else onClose()
+    }
+    val shellVm = androidx.lifecycle.viewmodel.compose.viewModel<com.wsalahe.xtreamplayer.AppVm>()
+    androidx.compose.runtime.DisposableEffect(item.id) {
+        shellVm.detailOpen = true
+        onDispose { shellVm.detailOpen = false }
+    }
+
     LaunchedEffect(item.id) {
         if (item.tab == Tab.MOVIES) {
             vod = Repo.vodInfo(server, item.id)

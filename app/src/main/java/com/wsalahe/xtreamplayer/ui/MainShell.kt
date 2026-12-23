@@ -89,7 +89,7 @@ fun MainShell(
             }
             }
         }
-        BottomBar(tab, onTab)
+        if (!vm.detailOpen) BottomBar(tab, onTab)
     }
     }
 }

@@ -117,6 +117,7 @@ timeout 30 adb shell pm clear $PKG
 timeout 30 adb logcat -c
 timeout 30 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 expect "إضافة سيرفر" "01-empty"
+[ -s "shots/01-empty.png" ] || { sleep 10; expect "إضافة سيرفر" "01-empty-retry"; }
 shot 01-empty
 
 # ---------------------------------------------------------------- add form, typed by hand
@@ -172,8 +173,8 @@ shot 08-movies-grid
 tap_item "movie-card" 700
 expect "القصة" "09-movie-detail"
 shot 09-movie-detail
-timeout 30 adb shell input keyevent KEYCODE_BACK
-sleep 2
+tap_text "✕" "close-sheet"
+sleep 3
 
 # ---------------------------------------------------------------- series + detail sheet
 tap_text "الرئيسية" "back-home-2"
@@ -184,8 +185,8 @@ sleep 4
 tap_item "series-card" 700
 expect "الحلقات" "10-series-detail"
 shot 10-series-detail
-timeout 30 adb shell input keyevent KEYCODE_BACK
-sleep 2
+tap_text "✕" "close-series-sheet"
+sleep 3
 
 # ---------------------------------------------------------------- settings tile
 tap_text "الرئيسية" "back-home-3"
@@ -209,8 +210,8 @@ expect "الأقسام" "home-for-search-ok"
 tap_text "بحث" "open-search"
 expect "ابحث في القنوات والأفلام والمسلسلات" "17-search"
 shot 17-search
-timeout 30 adb shell input keyevent KEYCODE_BACK
-sleep 2
+tap_text "›" "close-search"
+sleep 3
 
 # ---------------------------------------------------------------- downloads, with the quality sheet
 tap_text "الرئيسية" "home-for-downloads"
@@ -224,11 +225,9 @@ tap_text "نزّل" "detail-download" 0
 expect "اختار جودة التحميل" "15-download-quality"
 shot 15-download-quality
 tap_text "نزّل" "picker-start" 1
-sleep 5
-timeout 30 adb shell input keyevent KEYCODE_BACK
-sleep 2
-timeout 30 adb shell input keyevent KEYCODE_BACK
-sleep 2
+sleep 6
+tap_text "✕" "close-detail-after-download"
+sleep 3
 tap_text "التحميلات" "tab-downloads"
 expect "التحميلات" "16-downloads"
 shot 16-downloads
