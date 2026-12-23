@@ -328,8 +328,8 @@ fun PlayerScreen(
                     Column(Modifier.weight(1f)) {
                         Text(
                             text = if (currentEp != null) "${current.name} · ${currentEp!!.title}" else current.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontSize = 16.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -398,9 +398,9 @@ fun PlayerScreen(
                                 onValueChange = { exo.seekTo(it.toLong()); poke() },
                                 valueRange = 0f..duration.toFloat(),
                                 colors = SliderDefaults.colors(
-                                    thumbColor = Kasb.Teal,
-                                    activeTrackColor = Kasb.Teal,
-                                    inactiveTrackColor = Kasb.Line
+                                    thumbColor = Kasb.Vio,
+                                    activeTrackColor = Kasb.Vio,
+                                    inactiveTrackColor = Color.White.copy(alpha = 0.25f)
                                 ),
                                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
                             )

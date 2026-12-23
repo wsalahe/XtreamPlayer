@@ -42,7 +42,7 @@ import com.wsalahe.xtreamplayer.data.HistoryEntry
 import com.wsalahe.xtreamplayer.data.MediaItem
 import com.wsalahe.xtreamplayer.data.Tab
 
-enum class ShellTab { LIVE, MOVIES, HOME, SERIES, SETTINGS }
+enum class ShellTab { LIVE, MOVIES, HOME, SERIES, SETTINGS, DOWNLOADS }
 
 @Composable
 fun MainShell(
@@ -56,13 +56,15 @@ fun MainShell(
     onPlayEpisode: (MediaItem, com.wsalahe.xtreamplayer.data.Episode) -> Unit,
     onResume: (HistoryEntry) -> Unit,
     onRestart: (HistoryEntry) -> Unit,
-    onSearch: () -> Unit
+    onSearch: () -> Unit,
+    onPlayFile: (com.wsalahe.xtreamplayer.data.DownloadTask) -> Unit
 ) {
     Aurora(accent = when (tab) {
         ShellTab.LIVE -> Kasb.Teal
         ShellTab.MOVIES -> Kasb.Blue
         ShellTab.SERIES -> Kasb.Vio
         ShellTab.SETTINGS -> Kasb.Mut
+        ShellTab.DOWNLOADS -> Kasb.Teal
         ShellTab.HOME -> Kasb.Vio
     }) {
     Column(Modifier.fillMaxSize()) {
@@ -83,6 +85,7 @@ fun MainShell(
                 ShellTab.MOVIES -> BrowseScreen(vm, Tab.MOVIES, onPlay, onOpenSeries, onPlayEpisode)
                 ShellTab.SERIES -> BrowseScreen(vm, Tab.SERIES, onPlay, onOpenSeries, onPlayEpisode)
                 ShellTab.SETTINGS -> SettingsContent(vm, onOpenServers, onAddServer)
+                ShellTab.DOWNLOADS -> DownloadsScreen(vm, onPlayFile)
             }
             }
         }
@@ -116,7 +119,7 @@ private fun BottomBar(tab: ShellTab, onTab: (ShellTab) -> Unit) {
         BarItem(ShellTab.MOVIES, stringResource(R.string.movies), tab, onTab, Modifier.weight(1f))
         HomeBarButton(tab == ShellTab.HOME, Modifier.weight(1f)) { onTab(ShellTab.HOME) }
         BarItem(ShellTab.SERIES, stringResource(R.string.series), tab, onTab, Modifier.weight(1f))
-        BarItem(ShellTab.SETTINGS, stringResource(R.string.settings), tab, onTab, Modifier.weight(1f))
+        BarItem(ShellTab.DOWNLOADS, stringResource(R.string.downloads), tab, onTab, Modifier.weight(1f))
     }
     }
 }
@@ -232,6 +235,17 @@ private fun BarGlyph(tab: ShellTab, color: Color, modifier: Modifier = Modifier)
             ShellTab.SETTINGS -> {
                 drawCircle(color, radius = w * 0.34f, center = Offset(w * 0.5f, h * 0.5f))
                 drawCircle(Kasb.Ink2, radius = w * 0.15f, center = Offset(w * 0.5f, h * 0.5f))
+            }
+            ShellTab.DOWNLOADS -> {
+                val p = Path().apply {
+                    moveTo(w * 0.5f, h * 0.12f)
+                    lineTo(w * 0.5f, h * 0.62f)
+                    moveTo(w * 0.30f, h * 0.44f)
+                    lineTo(w * 0.5f, h * 0.66f)
+                    lineTo(w * 0.70f, h * 0.44f)
+                }
+                drawPath(p, color, style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.11f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                drawLine(color, Offset(w * 0.24f, h * 0.84f), Offset(w * 0.76f, h * 0.84f), w * 0.11f, androidx.compose.ui.graphics.StrokeCap.Round)
             }
         }
     }

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.wsalahe.xtreamplayer.R
+import com.wsalahe.xtreamplayer.data.Downloads
 import com.wsalahe.xtreamplayer.data.Episode
 import com.wsalahe.xtreamplayer.data.MediaItem
 import com.wsalahe.xtreamplayer.data.Repo
@@ -66,6 +67,12 @@ fun DetailOverlay(
     var series by remember(item.id) { mutableStateOf<SeriesDetail?>(null) }
     var loading by remember(item.id) { mutableStateOf(item.tab != Tab.LIVE) }
     var seasonIndex by remember(item.id) { mutableStateOf(0) }
+    var pickerFor by remember(item.id) { mutableStateOf<Episode?>(null) }
+    var showPicker by remember(item.id) { mutableStateOf(false) }
+    var tiers by remember(item.id) { mutableStateOf<List<com.wsalahe.xtreamplayer.data.QualityTier>>(emptyList()) }
+    var tiersLoading by remember(item.id) { mutableStateOf(false) }
+    var picked by remember(item.id) { mutableStateOf(0) }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(item.id) {
         if (item.tab == Tab.MOVIES) {
@@ -74,6 +81,14 @@ fun DetailOverlay(
             series = runCatching { Repo.seriesDetail(server, item.id) }.getOrNull()
         }
         loading = false
+    }
+
+    LaunchedEffect(showPicker, pickerFor?.id) {
+        if (!showPicker) return@LaunchedEffect
+        tiersLoading = true
+        picked = 0
+        tiers = runCatching { Downloads.qualities(server, item, pickerFor) }.getOrDefault(emptyList())
+        tiersLoading = false
     }
 
     val title = vod?.name ?: item.name
@@ -187,15 +202,22 @@ fun DetailOverlay(
                     }
                     Box(
                         Modifier
-                            .weight(1f)
+                            .weight(0.8f)
                             .height(52.dp)
                             .clip(RoundedCornerShape(16.dp))
                             .background(Color(0xFF1A1A26))
                             .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
-                            .clickable(onClick = onClose),
+                            .clickable {
+                                pickerFor = null
+                                showPicker = true
+                            },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(stringResource(R.string.close), style = MaterialTheme.typography.labelLarge, fontSize = 13.5.sp, color = Kasb.Txt)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            SectionGlyph(Glyph.MOST, Kasb.Teal, Modifier.size(14.dp))
+                            Spacer(Modifier.width(7.dp))
+                            Text(stringResource(R.string.download_start), style = MaterialTheme.typography.labelLarge, fontSize = 13.sp, color = Kasb.Txt)
+                        }
                     }
                 }
 
@@ -302,6 +324,20 @@ fun DetailOverlay(
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
                                     )
+                                    Box(
+                                        Modifier
+                                            .size(28.dp)
+                                            .clip(RoundedCornerShape(9.dp))
+                                            .background(Color.White.copy(alpha = 0.06f))
+                                            .clickable {
+                                                pickerFor = ep
+                                                showPicker = true
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        SectionGlyph(Glyph.MOST, Kasb.Mut, Modifier.size(13.dp))
+                                    }
+                                    Spacer(Modifier.width(8.dp))
                                     PlayGlyph(Modifier.size(12.dp), Kasb.Teal)
                                 }
                             }
@@ -309,6 +345,103 @@ fun DetailOverlay(
                     }
                 }
                 Spacer(Modifier.height(28.dp))
+            }
+        }
+
+        if (showPicker) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color(0xCC000000))
+                    .clickable { showPicker = false },
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF17141F), Color(0xFF0B0B11))))
+                        .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp))
+                        .clickable(enabled = false) {}
+                        .padding(18.dp)
+                ) {
+                    Text(stringResource(R.string.download_choose), style = MaterialTheme.typography.titleLarge, fontSize = 19.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        if (pickerFor != null) item.name + " · " + pickerFor!!.title else item.name,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 12.sp,
+                        color = Kasb.Mut,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    when {
+                        tiersLoading -> Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodyMedium)
+                        tiers.isEmpty() -> Text(stringResource(R.string.download_one_quality), style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp)
+                        else -> {
+                            if (tiers.size == 1) {
+                                Text(stringResource(R.string.download_one_quality), style = MaterialTheme.typography.labelSmall, fontSize = 12.sp, color = Kasb.Mut)
+                                Spacer(Modifier.height(8.dp))
+                            }
+                            tiers.forEachIndexed { i, t ->
+                                val selected = i == picked
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 8.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(if (selected) Kasb.Vio.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.04f))
+                                        .border(
+                                            1.dp,
+                                            if (selected) Kasb.Vio.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.08f),
+                                            RoundedCornerShape(14.dp)
+                                        )
+                                        .clickable { picked = i }
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(t.label, style = MaterialTheme.typography.labelLarge, fontSize = 14.sp, color = if (selected) Kasb.Txt else Kasb.Mut)
+                                    Spacer(Modifier.weight(1f))
+                                    Text(
+                                        humanSize(t.sizeBytes),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 12.sp,
+                                        color = if (selected) Kasb.Teal else Kasb.Mut
+                                    )
+                                    Spacer(Modifier.width(10.dp))
+                                    Box(
+                                        Modifier
+                                            .size(18.dp)
+                                            .clip(CircleShape)
+                                            .background(if (selected) Kasb.Vio else Color.Transparent)
+                                            .border(1.5.dp, if (selected) Kasb.Vio else Color.White.copy(alpha = 0.25f), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (selected) Box(Modifier.size(7.dp).clip(CircleShape).background(Color.White))
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(Brush.linearGradient(listOf(Kasb.Vio, Kasb.Blue)))
+                                    .clickable {
+                                        val tier = tiers.getOrNull(picked) ?: return@clickable
+                                        Downloads.start(context, server, item, tier, pickerFor)
+                                        showPicker = false
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(stringResource(R.string.download_start), style = MaterialTheme.typography.labelLarge, fontSize = 15.sp, color = Color.White)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                }
             }
         }
     }

@@ -203,6 +203,36 @@ tap_item "first-channel" 700
 sleep 14
 shot 06-player
 
+# ---------------------------------------------------------------- search
+tap_text "الرئيسية" "home-for-search"
+expect "الأقسام" "home-for-search-ok"
+tap_text "بحث" "open-search"
+expect "ابحث في القنوات والأفلام والمسلسلات" "17-search"
+shot 17-search
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+
+# ---------------------------------------------------------------- downloads, with the quality sheet
+tap_text "الرئيسية" "home-for-downloads"
+expect "الأقسام" "home-for-downloads-ok"
+tap_text "أفلام" "tile-movies-2" 0
+expect "الكل" "movies-for-download"
+sleep 3
+tap_item "movie-for-download" 700
+expect "القصة" "detail-for-download"
+tap_text "نزّل" "detail-download" 0
+expect "اختار جودة التحميل" "15-download-quality"
+shot 15-download-quality
+tap_text "نزّل" "picker-start" 1
+sleep 5
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+tap_text "التحميلات" "tab-downloads"
+expect "التحميلات" "16-downloads"
+shot 16-downloads
+
 # ---------------------------------------------------------------- relaunch keeps the line
 adb shell am force-stop $PKG
 sleep 2

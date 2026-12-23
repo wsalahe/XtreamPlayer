@@ -59,6 +59,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     var pings by mutableStateOf<Map<String, Long>>(emptyMap())
         private set
     var counts by mutableStateOf<Map<Tab, Int>>(emptyMap())
+
+    /** One strong title for the home hero: real art, real plot, straight from the provider. */
+    var featured by mutableStateOf<MediaItem?>(null)
     var catCounts by mutableStateOf<Map<String, Int>>(emptyMap())
         private set
     var language by mutableStateOf(store.language())
@@ -252,6 +255,19 @@ class AppVm(app: Application) : AndroidViewModel(app) {
                     counts = counts + (t to list.size)
                 }
             }
+        }
+    }
+
+    private var featuredLoaded = false
+
+    fun loadFeatured() {
+        val server = current ?: return
+        if (featuredLoaded) return
+        featuredLoaded = true
+        viewModelScope.launch {
+            val list = runCatching { Repo.items(server, Tab.MOVIES, null) }.getOrNull() ?: return@launch
+            featured = list.firstOrNull { !it.icon.isNullOrBlank() && !it.plot.isNullOrBlank() }
+                ?: list.firstOrNull { !it.icon.isNullOrBlank() }
         }
     }
 

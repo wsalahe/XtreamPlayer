@@ -191,7 +191,26 @@ fun AppRoot(vm: AppVm, intent: Intent?) {
                         ) else null
                         stack.add(Route.Play(item, ep, emptyList(), 0))
                     },
-                    onSearch = { stack.add(Route.Search) }
+                    onSearch = { stack.add(Route.Search) },
+                    onPlayFile = { task ->
+                        val path = task.filePath
+                        if (path != null) {
+                            stack.add(
+                                Route.Play(
+                                    MediaItem(
+                                        id = task.key,
+                                        name = task.name,
+                                        icon = task.poster,
+                                        tab = com.wsalahe.xtreamplayer.data.Tab.MOVIES,
+                                        url = "file://" + path
+                                    ),
+                                    null,
+                                    emptyList(),
+                                    0
+                                )
+                            )
+                        }
+                    }
                 )
             }
         }

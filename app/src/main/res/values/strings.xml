@@ -100,4 +100,26 @@
     <string name="saved_servers">السيرفرات المحفوظة</string>
     <string name="restart">من الأول</string>
     <string name="app_tagline">مشغل إكستريم</string>
+    <string name="connected_now">متصل الآن</string>
+    <string name="users_now">مستخدم الآن</string>
+    <string name="see_all">عرض الكل</string>
+    <string name="remaining_min">متبقي %1$d دقيقة</string>
+    <string name="watch_now">تشغيل الآن</string>
+    <string name="cap_live">بث مباشر لكل القنوات</string>
+    <string name="cap_movies">أحدث الأفلام العالمية</string>
+    <string name="cap_series">مسلسلات ومواسم كاملة</string>
+    <string name="cap_fav">اللي حفظته للرجوع له</string>
+    <string name="cap_servers">خطوطك المحفوظة</string>
+    <string name="cap_settings">اللغة والصيغة والحساب</string>
+    <string name="tag_new">جديد على السيرفر</string>
+    <string name="downloads">التحميلات</string>
+    <string name="downloads_empty">مفيش تحميلات لسه</string>
+    <string name="downloads_empty_sub">افتح أي فيلم أو حلقة واختار الجودة وهينزل هنا</string>
+    <string name="download_done">متاح أوفلاين</string>
+    <string name="download_paused">متوقف مؤقتاً</string>
+    <string name="download_failed">فشل التحميل</string>
+    <string name="download_choose">اختار جودة التحميل</string>
+    <string name="download_one_quality">السيرفر بيوفر جودة واحدة للعنوان ده</string>
+    <string name="download_start">نزّل</string>
+    <string name="download_mb">%1$s</string>
 </resources>

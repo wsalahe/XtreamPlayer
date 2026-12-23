@@ -1,6 +1,8 @@
 package com.wsalahe.xtreamplayer.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wsalahe.xtreamplayer.AppVm
 import com.wsalahe.xtreamplayer.R
 import com.wsalahe.xtreamplayer.data.MediaItem
@@ -44,9 +47,24 @@ fun SearchScreen(
 ) {
     var q = vm.query
     LaunchedEffect(q) { vm.searchAll(q) }
-    Column(Modifier.fillMaxSize().background(Kasb.Ink)) {
-        TopBar(title = stringResource(R.string.search_all), onBack = onBack)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Aurora(accent = Kasb.Blue) {
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(androidx.compose.ui.graphics.Color(0xFF15151F))
+                    .clickable { onBack() },
+                contentAlignment = Alignment.Center
+            ) { Text("›", style = MaterialTheme.typography.titleLarge, color = Kasb.Txt) }
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.search_all), style = MaterialTheme.typography.displayLarge, fontSize = 21.sp)
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = q,
                 onValueChange = { q = it; vm.updateQuery(it) },
@@ -57,8 +75,8 @@ fun SearchScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Kasb.Teal,
                     unfocusedBorderColor = Kasb.Line,
-                    focusedContainerColor = Kasb.Card,
-                    unfocusedContainerColor = Kasb.Card,
+                    focusedContainerColor = androidx.compose.ui.graphics.Color(0xFF15151F),
+                    unfocusedContainerColor = androidx.compose.ui.graphics.Color(0xFF15151F),
                     focusedTextColor = Kasb.Txt,
                     unfocusedTextColor = Kasb.Txt,
                     cursorColor = Kasb.Teal
@@ -75,25 +93,31 @@ fun SearchScreen(
                 }
                 else -> LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 40.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(vm.searchResults, key = { it.tab.name + it.id }) { item ->
-                        MediaCard(
+                        PosterCard(
                             item = item,
-                            poster = item.tab != Tab.LIVE,
-                            isFav = vm.isFav(item),
+                            accent = when (item.tab) {
+                                Tab.LIVE -> Kasb.Teal
+                                Tab.MOVIES -> Kasb.Blue
+                                else -> Kasb.Vio
+                            },
                             modifier = Modifier.fillMaxWidth(),
+                            showNumber = item.tab == Tab.LIVE,
+                            isFav = vm.isFav(item),
+                            onFavToggle = { vm.toggleFav(item) },
                             onClick = {
                                 if (item.tab == Tab.SERIES) onOpenSeries(item)
                                 else onPlay(item, vm.searchResults.filter { r -> r.tab == item.tab }, 0)
-                            },
-                            onFavToggle = { vm.toggleFav(item) }
+                            }
                         )
                     }
                 }
             }
         }
+    }
     }
 }

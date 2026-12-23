@@ -100,4 +100,26 @@
     <string name="saved_servers">Saved servers</string>
     <string name="restart">Restart</string>
     <string name="app_tagline">Xtream player</string>
+    <string name="connected_now">Connected now</string>
+    <string name="users_now">watching now</string>
+    <string name="see_all">See all</string>
+    <string name="remaining_min">%1$d min left</string>
+    <string name="watch_now">Watch now</string>
+    <string name="cap_live">Every channel, live</string>
+    <string name="cap_movies">The latest films</string>
+    <string name="cap_series">Full series and seasons</string>
+    <string name="cap_fav">Saved for later</string>
+    <string name="cap_servers">Your saved lines</string>
+    <string name="cap_settings">Language, format, account</string>
+    <string name="tag_new">New on the server</string>
+    <string name="downloads">Downloads</string>
+    <string name="downloads_empty">Nothing downloaded yet</string>
+    <string name="downloads_empty_sub">Open a film or an episode, pick a quality, and it lands here</string>
+    <string name="download_done">Available offline</string>
+    <string name="download_paused">Paused</string>
+    <string name="download_failed">Download failed</string>
+    <string name="download_choose">Choose download quality</string>
+    <string name="download_one_quality">This server serves one quality for this title</string>
+    <string name="download_start">Download</string>
+    <string name="download_mb">%1$s</string>
 </resources>
