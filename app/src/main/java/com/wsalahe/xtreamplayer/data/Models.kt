@@ -42,7 +42,11 @@ data class MediaItem(
     val plot: String? = null,
     val rating: String? = null,
     val year: String? = null,
-    val url: String? = null
+    val url: String? = null,
+    val genre: String? = null,
+    val cast: String? = null,
+    val director: String? = null,
+    val duration: String? = null
 )
 
 data class Episode(
@@ -98,3 +102,17 @@ data class HistoryEntry(
     val progress: Float
         get() = if (durationMs <= 0) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
 }
+
+data class VodInfo(
+    val id: String,
+    val name: String,
+    val icon: String? = null,
+    val plot: String? = null,
+    val year: String? = null,
+    val genre: String? = null,
+    val cast: String? = null,
+    val director: String? = null,
+    val duration: String? = null,
+    val rating: String? = null,
+    val ext: String = "mp4"
+)

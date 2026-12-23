@@ -108,6 +108,28 @@ class XtreamApi(private val server: Server) {
         return if (tab == Tab.LIVE) out.sortedBy { if (it.num > 0) it.num else Int.MAX_VALUE } else out
     }
 
+    fun vodInfo(streamId: String): VodInfo? {
+        val body = Http.get(apiUrl("get_vod_info", "&vod_id=" + enc(streamId)))
+        val root = runCatching { JSONObject(body) }.getOrNull() ?: return null
+        val info = root.optJSONObject("info") ?: root
+        val movie = root.optJSONObject("movie_data")
+        val name = firstNonEmpty(info.optString("name"), info.optString("o_name"), movie?.optString("name") ?: "")
+        if (name.isEmpty()) return null
+        return VodInfo(
+            id = streamId,
+            name = name,
+            icon = firstNonEmpty(info.optString("movie_image"), info.optString("cover_big")).ifEmpty { null },
+            plot = firstNonEmpty(info.optString("plot"), info.optString("description")).ifEmpty { null },
+            year = firstNonEmpty(info.optString("releasedate"), info.optString("release_date")).take(4).ifEmpty { null },
+            genre = info.optString("genre").ifEmpty { null },
+            cast = firstNonEmpty(info.optString("cast"), info.optString("actors")).ifEmpty { null },
+            director = info.optString("director").ifEmpty { null },
+            duration = firstNonEmpty(info.optString("duration"), info.optString("episode_run_time")).ifEmpty { null },
+            rating = firstNonEmpty(info.optString("rating"), info.optString("rating_5based")).ifEmpty { null },
+            ext = movie?.optString("container_extension")?.ifEmpty { "mp4" } ?: "mp4"
+        )
+    }
+
     fun seriesDetail(seriesId: String): SeriesDetail {
         val body = Http.get(apiUrl("get_series_info", "&series_id=" + enc(seriesId)))
         val json = JSONObject(body)
@@ -140,6 +162,8 @@ class XtreamApi(private val server: Server) {
         }
         return SeriesDetail(seasons)
     }
+
+    fun seriesInfoUrl(seriesId: String): String = apiUrl("get_series_info", "&series_id=" + enc(seriesId))
 
     fun liveUrl(id: String, ext: String): String =
         "${server.base}/live/${encPath(server.username)}/${encPath(server.password)}/$id.$ext"

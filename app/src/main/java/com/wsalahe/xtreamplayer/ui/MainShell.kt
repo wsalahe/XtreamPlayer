@@ -49,6 +49,7 @@ fun MainShell(
     onAddServer: () -> Unit,
     onPlay: (MediaItem, List<MediaItem>, Int) -> Unit,
     onOpenSeries: (MediaItem) -> Unit,
+    onPlayEpisode: (MediaItem, com.wsalahe.xtreamplayer.data.Episode) -> Unit,
     onResume: (HistoryEntry) -> Unit,
     onSearch: () -> Unit
 ) {
@@ -57,9 +58,9 @@ fun MainShell(
             androidx.compose.animation.Crossfade(targetState = tab, label = "tab") { current ->
             when (current) {
                 ShellTab.HOME -> HomeScreen(vm, onOpenServers, onPlay, onOpenSeries, onResume, onSearch)
-                ShellTab.LIVE -> BrowseScreen(vm, Tab.LIVE, onPlay, onOpenSeries)
-                ShellTab.MOVIES -> BrowseScreen(vm, Tab.MOVIES, onPlay, onOpenSeries)
-                ShellTab.SERIES -> BrowseScreen(vm, Tab.SERIES, onPlay, onOpenSeries)
+                ShellTab.LIVE -> BrowseScreen(vm, Tab.LIVE, onPlay, onOpenSeries, onPlayEpisode)
+                ShellTab.MOVIES -> BrowseScreen(vm, Tab.MOVIES, onPlay, onOpenSeries, onPlayEpisode)
+                ShellTab.SERIES -> BrowseScreen(vm, Tab.SERIES, onPlay, onOpenSeries, onPlayEpisode)
                 ShellTab.SETTINGS -> SettingsContent(vm, onOpenServers, onAddServer)
             }
             }

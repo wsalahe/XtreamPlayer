@@ -56,8 +56,10 @@ fun BrowseScreen(
     vm: AppVm,
     tab: Tab,
     onPlay: (MediaItem, List<MediaItem>, Int) -> Unit,
-    onOpenSeries: (MediaItem) -> Unit
+    onOpenSeries: (MediaItem) -> Unit,
+    onPlayEpisode: (MediaItem, com.wsalahe.xtreamplayer.data.Episode) -> Unit
 ) {
+    var detail by remember { mutableStateOf<MediaItem?>(null) }
     LaunchedEffect(tab) { vm.selectTab(tab) }
     var showKeypad by remember { mutableStateOf(false) }
     val list = vm.visibleItems()
@@ -128,7 +130,10 @@ fun BrowseScreen(
             item { Chip(stringResource(R.string.all), vm.selectedCategory == null) { vm.selectCategory(null) } }
             item { Chip(stringResource(R.string.favourites), vm.favOnly) { vm.updateFavOnly(!vm.favOnly) } }
             items(vm.categories, key = { it.id }) { cat ->
-                Chip(cat.name, vm.selectedCategory == cat.id) { vm.selectCategory(cat.id) }
+                val n = vm.catCounts[cat.id]
+                Chip(if (n != null) cat.name + " · " + n else cat.name, vm.selectedCategory == cat.id) {
+                    vm.selectCategory(cat.id)
+                }
             }
         }
 
@@ -155,8 +160,8 @@ fun BrowseScreen(
                             isFav = vm.isFav(item),
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
-                                if (item.tab == Tab.SERIES) onOpenSeries(item)
-                                else onPlay(item, list, list.indexOf(item))
+                                if (item.tab == Tab.LIVE) onPlay(item, list, list.indexOf(item))
+                                else detail = item
                             },
                             onFavToggle = { vm.toggleFav(item) }
                         )
@@ -164,6 +169,20 @@ fun BrowseScreen(
                 }
             }
         }
+    }
+
+    val opened = detail
+    val currentServer = vm.current
+    if (opened != null && currentServer != null) {
+        DetailOverlay(
+            server = currentServer,
+            item = opened,
+            onClose = { detail = null },
+            onPlay = { ep ->
+                detail = null
+                if (ep != null) onPlayEpisode(opened, ep) else onPlay(opened, list, list.indexOf(opened))
+            }
+        )
     }
 
     if (showKeypad) {

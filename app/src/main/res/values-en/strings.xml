@@ -89,4 +89,7 @@
     <string name="empty_hint">Try another category or a different search</string>
     <string name="port">Port</string>
     <string name="host_only_hint">my-provider.com</string>
+    <string name="plot">Plot</string>
+    <string name="cast">Cast</string>
+    <string name="director">Director</string>
 </resources>

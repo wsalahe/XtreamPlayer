@@ -59,6 +59,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     var pings by mutableStateOf<Map<String, Long>>(emptyMap())
         private set
     var counts by mutableStateOf<Map<Tab, Int>>(emptyMap())
+    var catCounts by mutableStateOf<Map<String, Int>>(emptyMap())
         private set
     var language by mutableStateOf(store.language())
         private set
@@ -139,6 +140,12 @@ class AppVm(app: Application) : AndroidViewModel(app) {
                 loading = false
                 if (selectedCategory == null) {
                     counts = counts + (tab to list.size)
+                    val per = HashMap<String, Int>()
+                    for (i in list) {
+                        val key = i.categoryId ?: continue
+                        per[key] = (per[key] ?: 0) + 1
+                    }
+                    catCounts = per
                 }
             } catch (e: Exception) {
                 loading = false

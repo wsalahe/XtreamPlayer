@@ -59,6 +59,32 @@ object Repo {
         XtreamApi(server).seriesDetail(seriesId)
     }
 
+    suspend fun vodInfo(server: Server, streamId: String): VodInfo? = withContext(Dispatchers.IO) {
+        runCatching { XtreamApi(server).vodInfo(streamId) }.getOrNull()
+    }
+
+    suspend fun seriesInfo(server: Server, seriesId: String): MediaItem? = withContext(Dispatchers.IO) {
+        runCatching {
+            val body = Http.get(
+                XtreamApi(server).let { it.seriesInfoUrl(seriesId) }
+            )
+            val root = org.json.JSONObject(body)
+            val info = root.optJSONObject("info") ?: return@runCatching null
+            MediaItem(
+                id = seriesId,
+                name = info.optString("name"),
+                icon = info.optString("cover").ifEmpty { null },
+                tab = Tab.SERIES,
+                plot = info.optString("plot").ifEmpty { null },
+                rating = info.optString("rating").ifEmpty { null },
+                year = info.optString("releaseDate").take(4).ifEmpty { null },
+                genre = info.optString("genre").ifEmpty { null },
+                cast = info.optString("cast").ifEmpty { null },
+                director = info.optString("director").ifEmpty { null }
+            )
+        }.getOrNull()
+    }
+
     fun streamUrl(server: Server, item: MediaItem, episode: Episode?, format: String): String {
         item.url?.let { return it }
         val api = XtreamApi(server)

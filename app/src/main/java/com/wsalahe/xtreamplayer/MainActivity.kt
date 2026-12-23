@@ -145,6 +145,7 @@ fun AppRoot(vm: AppVm, intent: Intent?) {
                     onAddServer = { stack.add(Route.AddServer()) },
                     onPlay = { item, queue, index -> stack.add(Route.Play(item, null, queue, index)) },
                     onOpenSeries = { item -> stack.add(Route.Series(item)) },
+                    onPlayEpisode = { item, ep -> stack.add(Route.Play(item, ep, emptyList(), 0)) },
                     onResume = { entry ->
                         val item = MediaItem(
                             id = entry.key.substringAfter(":"),

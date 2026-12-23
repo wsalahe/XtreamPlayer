@@ -89,4 +89,7 @@
     <string name="empty_hint">جرّب قسم تاني أو غيّر البحث</string>
     <string name="port">البورت</string>
     <string name="host_only_hint">my-provider.com</string>
+    <string name="plot">القصة</string>
+    <string name="cast">الأبطال</string>
+    <string name="director">الإخراج</string>
 </resources>
