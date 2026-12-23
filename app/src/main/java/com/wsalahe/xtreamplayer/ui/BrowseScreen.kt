@@ -41,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,9 +68,9 @@ fun BrowseScreen(
     val poster = tab != Tab.LIVE
     val server = vm.current
 
-    Column(Modifier.fillMaxSize().background(Kasb.Ink)) {
+    Column(Modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
@@ -78,23 +80,34 @@ fun BrowseScreen(
                         Tab.MOVIES -> stringResource(R.string.movies)
                         Tab.SERIES -> stringResource(R.string.series)
                     },
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.displayLarge,
+                    fontSize = 27.sp
                 )
+                Spacer(Modifier.height(2.dp))
                 Text(
                     text = (server?.name ?: "") + " · " + when {
                         vm.loading -> stringResource(R.string.loading)
                         else -> stringResource(R.string.items_count, list.size)
                     },
-                    style = MaterialTheme.typography.labelSmall
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 12.sp
                 )
             }
-            IconButton(onClick = { vm.load() }) {
-                Icon(Icons.Filled.Refresh, contentDescription = null, tint = Kasb.Mut, modifier = Modifier.size(19.dp))
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(Color(0xFF15151F))
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(13.dp))
+                    .clickable { vm.load() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Filled.Refresh, contentDescription = null, tint = Kasb.Mut, modifier = Modifier.size(18.dp))
             }
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
@@ -107,8 +120,8 @@ fun BrowseScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Kasb.Teal,
                     unfocusedBorderColor = Kasb.Line,
-                    focusedContainerColor = Kasb.Card,
-                    unfocusedContainerColor = Kasb.Card,
+                    focusedContainerColor = Color(0xFF15151F),
+                    unfocusedContainerColor = Color(0xFF15151F),
                     focusedTextColor = Kasb.Txt,
                     unfocusedTextColor = Kasb.Txt,
                     cursorColor = Kasb.Teal
@@ -124,7 +137,7 @@ fun BrowseScreen(
         Spacer(Modifier.height(10.dp))
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 14.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 40.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item { Chip(stringResource(R.string.all), vm.selectedCategory == null) { vm.selectCategory(null) } }
@@ -148,22 +161,27 @@ fun BrowseScreen(
                     subtitle = stringResource(R.string.empty_hint)
                 )
                 else -> LazyVerticalGrid(
-                    columns = GridCells.Fixed(if (poster) 3 else 2),
-                    contentPadding = PaddingValues(14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    columns = GridCells.Fixed(2),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = Kasb.Space.bottomBar),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(list, key = { it.id }) { item ->
-                        MediaCard(
+                        PosterCard(
                             item = item,
-                            poster = poster,
-                            isFav = vm.isFav(item),
+                            accent = when (tab) {
+                                Tab.LIVE -> Kasb.Teal
+                                Tab.MOVIES -> Kasb.Blue
+                                Tab.SERIES -> Kasb.Vio
+                            },
                             modifier = Modifier.fillMaxWidth(),
+                            showNumber = tab == Tab.LIVE,
+                            isFav = vm.isFav(item),
+                            onFavToggle = { vm.toggleFav(item) },
                             onClick = {
                                 if (item.tab == Tab.LIVE) onPlay(item, list, list.indexOf(item))
                                 else detail = item
-                            },
-                            onFavToggle = { vm.toggleFav(item) }
+                            }
                         )
                     }
                 }

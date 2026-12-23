@@ -277,6 +277,7 @@ fun PosterCard(
     modifier: Modifier = Modifier,
     showNumber: Boolean = false,
     isFav: Boolean = false,
+    onFavToggle: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -330,17 +331,22 @@ fun PosterCard(
                     Text("${item.num}", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = Kasb.Teal)
                 }
             }
-            if (isFav) {
+            if (onFavToggle != null || isFav) {
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp)
-                        .size(22.dp)
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(Color.Black.copy(alpha = 0.45f)),
+                        .size(24.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.Black.copy(alpha = if (isFav) 0.55f else 0.35f))
+                        .then(if (onFavToggle != null) Modifier.clickable { onFavToggle() } else Modifier),
                     contentAlignment = Alignment.Center
                 ) {
-                    SectionGlyph(Glyph.FAV, Kasb.Gold, Modifier.size(12.dp))
+                    SectionGlyph(
+                        Glyph.FAV,
+                        if (isFav) Kasb.Gold else Color.White.copy(alpha = 0.55f),
+                        Modifier.size(13.dp)
+                    )
                 }
             }
         }

@@ -141,19 +141,29 @@ fun GhostButton(
 fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.95f else 1f,
+        animationSpec = spring(dampingRatio = 0.45f, stiffness = 1000f),
+        label = "chipScale"
+    )
     Box(
         modifier = Modifier
-            .height(36.dp)
-            .clip(CircleShape)
-            .background(if (selected) Kasb.Accent else androidx.compose.ui.graphics.SolidColor(Kasb.Card2))
+            .height(38.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(RoundedCornerShape(Kasb.R.chip))
+            .background(
+                if (selected) Brush.linearGradient(listOf(Kasb.Vio, Kasb.Blue))
+                else Brush.verticalGradient(listOf(Color(0xFF191924), Color(0xFF0F0F16)))
+            )
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = when {
                     focused -> Kasb.Teal
                     selected -> Color.Transparent
-                    else -> Kasb.Line
+                    else -> Color.White.copy(alpha = 0.10f)
                 },
-                shape = CircleShape
+                shape = RoundedCornerShape(Kasb.R.chip)
             )
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 16.dp),
