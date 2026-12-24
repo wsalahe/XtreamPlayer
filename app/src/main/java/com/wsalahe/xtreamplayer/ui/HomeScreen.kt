@@ -411,7 +411,7 @@ private fun CategoryTile(
         radius = Kasb.R.card,
         onClick = onClick,
         padding = PaddingValues(14.dp),
-        modifier = Modifier.fillMaxWidth().height(162.dp)
+        modifier = Modifier.fillMaxWidth().height(178.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Box(

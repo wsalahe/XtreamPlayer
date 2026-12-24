@@ -52,6 +52,8 @@
     <string name="favourites_empty">Nothing in favourites yet</string>
     <string name="server_error">Could not reach the server</string>
     <string name="close">Close</string>
+    <string name="items_word">items</string>
+    <string name="folders_word">folders</string>
     <string name="folders_count">%1$d folders</string>
     <string name="last_opened">last opened</string>
     <string name="images_title">Artwork</string>

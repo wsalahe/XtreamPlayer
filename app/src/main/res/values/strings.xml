@@ -52,6 +52,8 @@
     <string name="favourites_empty">مفيش حاجة في المفضلة</string>
     <string name="server_error">حصلت مشكلة في الاتصال بالسيرفر</string>
     <string name="close">قفل</string>
+    <string name="items_word">عنصر</string>
+    <string name="folders_word">قسم</string>
     <string name="folders_count">%1$d قسم</string>
     <string name="last_opened">آخر مرة</string>
     <string name="images_title">الصور</string>

@@ -150,7 +150,7 @@ fun AddServerScreen(
                     val withPort = if (port.isNotBlank() && !cleanHost.contains(":")) "$cleanHost:$port" else cleanHost
                     val server = Server(
                         id = existing?.id ?: vm.newId(),
-                        name = name.ifBlank { if (kind == ServerKind.M3U) "M3U" else withPort },
+                        name = name.ifBlank { if (kind == ServerKind.M3U) "M3U" else "السيرفر" },
                         kind = kind,
                         host = withPort,
                         username = user.trim(),

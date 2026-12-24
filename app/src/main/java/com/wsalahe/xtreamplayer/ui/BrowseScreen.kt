@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
@@ -294,7 +295,7 @@ private fun FolderScreen(vm: AppVm, tab: Tab) {
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = (vm.current?.name ?: "") + " · " + stringResource(R.string.folders_count, cats.size),
+                    text = (vm.current?.name ?: "") + " · " + String.format(java.util.Locale.US, "%d", cats.size) + " " + stringResource(R.string.folders_word),
                     style = MaterialTheme.typography.labelSmall,
                     fontSize = Kasb.Type.meta,
                     color = Kasb.Mut,
@@ -331,7 +332,7 @@ private fun FolderScreen(vm: AppVm, tab: Tab) {
                     item {
                         FolderCard(
                             name = stringResource(R.string.favourites),
-                            count = null,
+                            count = vm.favItems.size,
                             accent = Kasb.Clay,
                             marked = false,
                             onClick = { vm.openFavourites() }
@@ -378,6 +379,7 @@ private fun FolderCard(name: String, count: Int?, accent: Color, marked: Boolean
                 fontSize = Kasb.Type.card,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Start,
                 modifier = Modifier.weight(1f)
             )
             Spacer(Modifier.width(6.dp))
@@ -389,7 +391,7 @@ private fun FolderCard(name: String, count: Int?, accent: Color, marked: Boolean
                 Shimmer(Modifier.width(46.dp).height(12.dp), 5.dp)
             } else {
                 Text(
-                    text = stringResource(R.string.items_count, count),
+                    text = String.format(java.util.Locale.US, "%d", count) + " " + stringResource(R.string.items_word),
                     style = MaterialTheme.typography.labelSmall,
                     fontSize = Kasb.Type.micro,
                     color = accent

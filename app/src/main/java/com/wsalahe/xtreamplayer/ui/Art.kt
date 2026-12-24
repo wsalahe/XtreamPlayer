@@ -16,7 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 
 /**
  * Provider artwork is inconsistent: some posters are 1000 px wide, many are 200 px. Stretching a
@@ -77,6 +79,17 @@ fun Art(
                     )
                 )
         )
+        if (url != null && natural in 1 until (w * 0.62).toInt()) {
+            // a small source: fill the frame with a soft blurred copy so there are no black bars,
+            // then draw the real image at its own size on top of it
+            AsyncImage(
+                model = ImageRequest.Builder(ctx).data(url).size(w / 4, h / 4).build(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alpha = 0.42f,
+                modifier = Modifier.fillMaxSize().blur(18.dp)
+            )
+        }
         if (url != null) {
             AsyncImage(
                 model = ImageRequest.Builder(ctx)
