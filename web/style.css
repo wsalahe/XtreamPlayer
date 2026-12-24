@@ -64,8 +64,8 @@ input:focus{border-color:var(--amber)}
 .folder .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.42),rgba(8,8,10,.72) 52%,rgba(8,8,10,.99))}
 .folder .txt{position:relative;padding:1.6rem 2rem 1.8rem;width:100%;
   background:linear-gradient(180deg,rgba(8,8,10,0),rgba(8,8,10,.96) 55%)}
-.folder .name{font-size:3rem;font-weight:700;line-height:1.25;max-height:2.5em;overflow:hidden;
-  white-space:nowrap;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:right}
+.folder .name{font-size:3rem;font-weight:700;line-height:1.25;overflow:hidden;unicode-bidi:plaintext;
+  text-align:right;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .folder .count{font-size:2.3rem;color:var(--amber);margin-top:.6rem}
 .folder.focused{border-color:var(--amber);transform:translateY(-.2rem)}
 
