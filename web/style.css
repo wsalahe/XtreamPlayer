@@ -99,11 +99,16 @@ input:focus{border-color:var(--amber)}
 #sheet-plot{font-size:2.4rem;line-height:1.6;color:#CFC7BA;max-height:5.2em;overflow:hidden}
 
 /* player */
-#player{position:absolute;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}
-#video{flex:1;width:100%;background:#000;object-fit:contain}
-#player-bar{padding:1.8rem 4rem;background:rgba(8,8,10,.92);display:flex;align-items:center;gap:2.4rem}
-#player-title{font-size:2.6rem;font-weight:700;flex:1}
-#player-msg{font-size:2.2rem;color:var(--clay)}
+/* Playback owns the whole screen: the video fills the panel and the page behind it
+   is gone. The only overlay is a control bar that fades out while the stream runs. */
+#player{position:fixed;inset:0;background:#000;z-index:200;display:flex;align-items:center;justify-content:center}
+#video{width:100%;height:100%;background:#000;object-fit:contain;display:block}
+#player-bar{position:absolute;left:0;right:0;bottom:0;padding:2.2rem 4.8rem 2.8rem;display:flex;
+  align-items:center;gap:2.4rem;opacity:1;transition:opacity .4s ease;
+  background:linear-gradient(180deg,rgba(8,8,10,0),rgba(8,8,10,.94) 55%)}
+#player-bar.dim{opacity:0}
+#player-title{font-size:2.8rem;font-weight:700;flex:1}
+#player-msg{font-size:2.3rem;color:var(--clay);max-width:60%}
 
 #toast{position:absolute;bottom:3.6rem;left:50%;transform:translateX(-50%);
   background:#000000cc;border:.1rem solid var(--line);color:var(--ivory);

@@ -382,6 +382,7 @@ function renderItems() {
     cap.appendChild(el('b', null, it.name));
     if (it.rating && it.rating !== '0') cap.appendChild(el('span', null, '★ ' + it.rating));
     card.appendChild(cap);
+    it.idx = idx;
     card.addEventListener('click', function () { openItem(it); });
     card.dataset.idx = idx;
     grid.appendChild(card);
@@ -468,12 +469,32 @@ function tsOnlyHint(it) {
     .catch(function () {});
 }
 
+/* The control bar fades while a stream runs and comes back on any key press,
+   so a channel looks like television rather than a page with a video in it. */
+var barTimer = null;
+function showBar() {
+  var bar = $('player-bar');
+  if (!bar) return;
+  bar.classList.remove('dim');
+  if (barTimer) { clearTimeout(barTimer); barTimer = null; }
+}
+function barAutoHide() {
+  var bar = $('player-bar');
+  if (!bar) return;
+  showBar();
+  barTimer = setTimeout(function () { bar.classList.add('dim'); }, 3500);
+}
+
 function play(it) {
   var url = it.url || streamUrl(it);
   $('player-title').textContent = it.name;
   $('player-msg').textContent = '';
   $('player').classList.remove('hidden');
   S.stack.push('player');
+  S.played = it;
+  S.playedIdx = (typeof it.idx === 'number') ? it.idx : S.playedIdx;
+  try { history.pushState({ xtplayer: 1 }, ''); } catch (e) {}
+  barAutoHide();
   var v = $('video');
   if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
   var native = v.canPlayType('application/vnd.apple.mpegurl');
@@ -504,7 +525,14 @@ function stopPlayback() {
   try { v.pause(); } catch (e) {}
   v.removeAttribute('src');
   if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+  if (barTimer) { clearTimeout(barTimer); barTimer = null; }
+  showBar();
   $('player').classList.add('hidden');
+  /* land back on the channel he just watched, not at the top of the grid */
+  if (typeof S.playedIdx === 'number') {
+    var again = document.querySelector('#item-grid .item[data-idx="' + S.playedIdx + '"]');
+    if (again) { setFocus(again); again.scrollIntoView({ block: 'center' }); return; }
+  }
 }
 
 /* ---------- search over the whole section ---------- */
@@ -545,7 +573,8 @@ function searchSection(q) {
 function renderInto(box, list) {
   box.innerHTML = '';
   if (!list.length) { box.appendChild(el('div', 'row', 'مفيش نتايج')); return; }
-  list.forEach(function (it) {
+  list.forEach(function (it, idx) {
+    it.idx = idx;
     var card = el('div', 'item focusable' + (it.tab === 'live' ? ' wide' : ''));
     var art = el('div', 'art');
     if (it.icon) { var img = el('img'); img.loading = 'lazy'; img.src = it.icon; art.appendChild(img); }
@@ -596,6 +625,7 @@ function addServer() {
 document.addEventListener('keydown', function (e) {
   var k = e.key;
   var code = e.keyCode;
+  if (!$('player').classList.contains('hidden')) { showBar(); barAutoHide(); }
   if (k === 'ArrowLeft' || code === 37) { move('left'); e.preventDefault(); return; }
   if (k === 'ArrowRight' || code === 39) { move('right'); e.preventDefault(); return; }
   if (k === 'ArrowUp' || code === 38) { move('up'); e.preventDefault(); return; }
@@ -611,8 +641,16 @@ document.addEventListener('keydown', function (e) {
   }
 });
 
+window.addEventListener('popstate', function () {
+  if (!$('player').classList.contains('hidden')) { stopPlayback(); S.stack.pop(); }
+});
+
 function goBack() {
-  if (!$('player').classList.contains('hidden')) { stopPlayback(); S.stack.pop(); restoreFocus(); return; }
+  if (!$('player').classList.contains('hidden')) {
+    stopPlayback(); S.stack.pop();
+    try { if (history.state && history.state.xtplayer) history.back(); } catch (e) {}
+    return;
+  }
   if (!$('sheet').classList.contains('hidden')) { closeSheet(); restoreFocus(); return; }
   var cur = null;
   for (var i = 0; i < S.stack.length; i++) if ($(S.stack[i]) && $(S.stack[i]).classList.contains('on')) cur = S.stack[i];
