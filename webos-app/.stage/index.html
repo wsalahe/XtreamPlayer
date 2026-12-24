@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إكستريم بلاير</title>
+<link rel="stylesheet" href="style.css?v=14">
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div id="brand">إكستريم بلاير</div>
+    <div id="where"></div>
+    <div id="clock"></div>
+  </header>
+
+  <main id="stage">
+    <!-- servers / entry -->
+    <section id="screen-servers" class="screen">
+      <h1>السيرفرات</h1>
+      <div id="server-list" class="rows"></div>
+      <div class="actions">
+        <button class="btn focusable" data-act="add">إضافة سيرفر</button>
+      </div>
+    </section>
+
+    <!-- add server form -->
+    <section id="screen-add" class="screen">
+      <h1>إضافة سيرفر</h1>
+      <div class="form">
+        <label>الاسم</label>
+        <input id="f-name" class="focusable" type="text" value="السيرفر" autocomplete="off">
+        <label>اللينك (m3u أو اكستريم)</label>
+        <input id="f-host" class="focusable" type="text" placeholder="http://host:8080" autocomplete="off">
+        <label>اسم المستخدم</label>
+        <input id="f-user" class="focusable" type="text" autocomplete="off">
+        <label>الباسورد</label>
+        <input id="f-pass" class="focusable" type="password" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button class="btn primary focusable" data-act="save">حفظ</button>
+        <button class="btn focusable" data-act="back">رجوع</button>
+      </div>
+      <p id="add-msg" class="msg"></p>
+    </section>
+
+    <!-- folders of a section -->
+    <section id="screen-folders" class="screen">
+      <h1 id="folders-title">الأقسام</h1>
+      <div id="folder-grid" class="folders"></div>
+    </section>
+
+    <!-- items of one folder -->
+    <section id="screen-grid" class="screen">
+      <h1 id="grid-title"></h1>
+      <div id="item-grid" class="items"></div>
+    </section>
+
+    <!-- search -->
+    <section id="screen-search" class="screen">
+      <h1>بحث</h1>
+      <div class="form">
+        <input id="f-query" class="focusable" type="text" placeholder="اكتب اسم الفيلم أو القناة" autocomplete="off">
+      </div>
+      <div id="search-results" class="items"></div>
+    </section>
+
+    <!-- film sheet -->
+    <section id="sheet" class="hidden">
+      <div id="sheet-back"></div>
+      <div id="sheet-card">
+        <div id="sheet-art"></div>
+        <div id="sheet-body">
+          <h2 id="sheet-title"></h2>
+          <div id="sheet-meta"></div>
+          <p id="sheet-plot"></p>
+          <div class="actions">
+            <button id="sheet-play" class="btn primary focusable">تشغيل</button>
+            <button id="sheet-close" class="btn focusable">رجوع</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- player -->
+    <section id="player" class="hidden">
+      <video id="video" playsinline></video>
+      <div id="player-bar">
+        <div id="player-title"></div>
+        <div id="player-msg"></div>
+        <div class="actions">
+          <button id="player-close" class="btn focusable">رجوع</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="hidden"></div>
+  </main>
+</div>
+<script src="hls.min.js"></script>
+<script src="config.js?v=2"></script>
+<script src="app.js?v=17"></script>
+</body>
+</html>

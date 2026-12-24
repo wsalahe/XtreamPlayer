@@ -1,0 +1,18 @@
+{
+  "id": "com.wsalahe.xtreamplayer",
+  "version": "1.0.0",
+  "vendor": "Waleed Salah",
+  "type": "web",
+  "main": "index.html",
+  "title": "إكستريم بلاير",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgImage": "icon.png",
+  "resolution": "1920x1080",
+  "resolutionIndependent": true,
+  "handlesRelaunch": true,
+  "disableBackHistoryAPI": true,
+  "uiRevision": "2",
+  "supportTouchMode": "virtual",
+  "requiredACG": []
+}

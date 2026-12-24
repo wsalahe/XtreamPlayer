@@ -1,0 +1,115 @@
+/* Everything here is sized from the viewport, never from a fixed pixel grid: one root size set
+   from vmin drives every type, padding and radius, and the two grids reflow by available width,
+   so the same file is right on a 720p set, a 1080p set and a 4K one. */
+:root{
+  --ink:#08080A; --ink2:#0E0D10; --card:#16141A; --card2:#1E1B23;
+  --amber:#E8A33D; --copper:#C9772E; --sand:#E3CFA8; --ivory:#F5EFE6;
+  --clay:#D9694C; --mut:#8E8894; --line:#2A2630;
+}
+html{
+  /* 10px at 1920x1080, 6.7px at 1280x720, 20px at 3840x2160. The vw term only takes over on an
+     ultra-wide panel, so a 21:9 screen does not get oversized type. */
+  font-size:min(0.926vh, 1.6vw);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--ivory);
+  font-family:"Cairo","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column}
+
+#bar{display:flex;align-items:center;gap:2.4rem;padding:1.8rem 4.8rem;flex:0 0 auto;
+  background:linear-gradient(180deg,#120F16,rgba(8,8,10,0))}
+#brand{font-size:3.4rem;font-weight:800;color:var(--amber);letter-spacing:.05rem}
+#where{font-size:2.8rem;color:var(--sand);flex:1}
+#clock{font-size:2.4rem;color:var(--mut)}
+
+#stage{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;padding:.8rem 4.8rem 4.8rem;overflow:hidden;display:none;flex-direction:column}
+.screen.on{display:flex}
+h1{font-size:5.2rem;margin:.8rem 0 2.2rem;font-weight:800}
+.hidden{display:none!important}
+
+.rows{display:flex;flex-direction:column;gap:1.8rem;max-width:110rem}
+.row{padding:2.6rem 3rem;border-radius:2.2rem;background:var(--card);border:.2rem solid transparent;
+  font-size:2.8rem;display:flex;justify-content:space-between;align-items:center}
+.row small{color:var(--mut);font-size:2.2rem}
+
+.form{display:flex;flex-direction:column;gap:1rem;max-width:90rem}
+.form label{font-size:2.4rem;color:var(--sand);margin-top:1rem}
+input{font:inherit;font-size:2.8rem;padding:1.8rem 2.2rem;border-radius:1.6rem;background:var(--card2);
+  color:var(--ivory);border:.2rem solid var(--line);outline:none;width:100%}
+input:focus{border-color:var(--amber)}
+.actions{display:flex;gap:1.8rem;margin-top:2.6rem;flex-wrap:wrap}
+.btn{font:inherit;font-size:2.6rem;padding:1.8rem 3.4rem;border-radius:1.6rem;background:var(--card2);
+  color:var(--ivory);border:.2rem solid var(--line);cursor:pointer}
+.btn.primary{background:linear-gradient(180deg,var(--amber),var(--copper));color:#1A1206;
+  border-color:transparent;font-weight:800}
+.msg{font-size:2.4rem;color:var(--clay);min-height:3rem;margin-top:1.4rem}
+
+/* focus ring: the remote must always show where it is, at any size */
+.focusable.focused,.focusable:focus{outline:none;border-color:var(--amber);
+  box-shadow:0 0 0 .4rem rgba(232,163,61,.35),0 1.8rem 4rem rgba(0,0,0,.55);transform:translateY(-.2rem)}
+.btn.focused,.btn:focus{background:linear-gradient(180deg,var(--amber),var(--copper));color:#1A1206}
+.row.focused{background:var(--card2);border-color:var(--amber)}
+
+/* folders: fewer and larger on a small panel, more on a 4K one */
+.folders{display:grid;align-items:start;align-content:start;gap:2.2rem;overflow-y:auto;padding-bottom:2rem;
+  grid-template-columns:repeat(auto-fill,minmax(clamp(260px,20rem,460px),1fr))}
+#tabs{visibility:hidden}
+.screen>.folders,.screen>.items{flex:1 1 auto;min-height:0}
+.folders.few{align-content:center}
+.folder{position:relative;aspect-ratio:3/2;min-height:15rem;border-radius:2.2rem;overflow:hidden;background:var(--card);
+  border:.2rem solid var(--line);display:flex;align-items:flex-end}
+.folder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.folder .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.42),rgba(8,8,10,.72) 52%,rgba(8,8,10,.99))}
+.folder .txt{position:relative;padding:1.6rem 2rem 1.8rem;width:100%;
+  background:linear-gradient(180deg,rgba(8,8,10,0),rgba(8,8,10,.96) 55%)}
+.folder .name{font-size:3rem;font-weight:700;line-height:1.25;overflow:hidden;unicode-bidi:plaintext;
+  text-align:right;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.folder .count{font-size:2.3rem;color:var(--amber);margin-top:.6rem}
+.folder.focused{border-color:var(--amber);transform:translateY(-.2rem)}
+
+/* items: same rule */
+.items{display:grid;align-content:start;gap:2rem;overflow-y:auto;padding-bottom:2.4rem;
+  grid-template-columns:repeat(auto-fill,minmax(clamp(200px,14rem,340px),1fr))}
+/* overflow:hidden on a grid item zeroes its row contribution in the TV's Chromium,
+   so a catalogue of 652 films collapsed to 4px rows. The artwork clips itself instead. */
+.item{border-radius:1.6rem;background:var(--card);border:.2rem solid transparent}
+.item .art{aspect-ratio:2/3;background:linear-gradient(180deg,var(--card2),var(--card));position:relative;overflow:hidden;border-radius:1.5rem 1.5rem 0 0}
+.item .art img{width:100%;height:100%;object-fit:cover;display:block}
+.item .cap{padding:1rem 1.2rem}
+.item .cap b{display:block;font-size:2.3rem;font-weight:700;line-height:1.25;max-height:2.6em;overflow:hidden}
+.item .cap span{font-size:1.9rem;color:var(--mut)}
+.item.focused{border-color:var(--amber);transform:translateY(-.3rem);box-shadow:0 1.8rem 4rem rgba(0,0,0,.6)}
+.item.wide .art{aspect-ratio:16/9}
+
+/* sheet */
+#sheet{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#sheet-back{position:absolute;inset:0;background:rgba(5,5,7,.72)}
+#sheet-card{position:relative;width:min(150rem,92%);max-height:82%;overflow:hidden;
+  background:linear-gradient(180deg,#14121F,var(--ink));border-radius:2.8rem 2.8rem 0 0;
+  border:.1rem solid #ffffff22;display:flex;flex-direction:column}
+#sheet-art{height:34rem;background:#0B0A0F;position:relative}
+#sheet-art img{width:100%;height:100%;object-fit:cover;display:block}
+#sheet-art .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(8,8,10,.55) 45%,#14121F)}
+#sheet-body{padding:.6rem 4rem 3.4rem}
+#sheet-title{font-size:4.6rem;margin:0 0 1rem;font-weight:800;text-shadow:0 .3rem 1.6rem rgba(0,0,0,.85)}
+#sheet-meta{display:flex;gap:1.2rem;flex-wrap:wrap;font-size:2.2rem;color:var(--sand)}
+#sheet-meta span{background:#ffffff14;border-radius:1.2rem;padding:.6rem 1.4rem}
+#sheet-plot{font-size:2.4rem;line-height:1.6;color:#CFC7BA;max-height:5.2em;overflow:hidden}
+
+/* player */
+/* Playback owns the whole screen: the video fills the panel and the page behind it
+   is gone. The only overlay is a control bar that fades out while the stream runs. */
+#player{position:fixed;inset:0;background:#000;z-index:200;display:flex;align-items:center;justify-content:center}
+#video{width:100%;height:100%;background:#000;object-fit:contain;display:block}
+#player-bar{position:absolute;left:0;right:0;bottom:0;padding:2.2rem 4.8rem 2.8rem;display:flex;
+  align-items:center;gap:2.4rem;opacity:1;transition:opacity .4s ease;
+  background:linear-gradient(180deg,rgba(8,8,10,0),rgba(8,8,10,.94) 55%)}
+#player-bar.dim{opacity:0}
+#player-title{font-size:2.8rem;font-weight:700;flex:1}
+#player-msg{font-size:2.3rem;color:var(--clay);max-width:60%}
+
+#toast{position:absolute;bottom:3.6rem;left:50%;transform:translateX(-50%);
+  background:#000000cc;border:.1rem solid var(--line);color:var(--ivory);
+  padding:1.6rem 2.8rem;border-radius:1.4rem;font-size:2.4rem;z-index:40}
