@@ -432,15 +432,19 @@ private fun FolderCard(
                     .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.20f), Kasb.Card, Kasb.Card)))
             )
         }
-        // whatever the poster is, the name and the count stay readable on top of it
+        // the poster is artwork with its own type on it, so the name sits on a solid footer
+        // band instead of over the art
         Box(
             Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Kasb.Ink.copy(alpha = 0.18f), Kasb.Ink.copy(alpha = 0.55f), Kasb.Ink.copy(alpha = 0.96f))
-                    )
-                )
+                .background(Brush.verticalGradient(listOf(Kasb.Ink.copy(alpha = 0.10f), Color.Transparent, Kasb.Ink.copy(alpha = 0.35f))))
+        )
+        Box(
+            Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .height(84.dp)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Kasb.Ink.copy(alpha = 0.88f), Kasb.Ink.copy(alpha = 0.98f))))
         )
         Box(
             Modifier
