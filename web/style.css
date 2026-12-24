@@ -65,7 +65,7 @@ input:focus{border-color:var(--amber)}
 .folder .txt{position:relative;padding:1.6rem 2rem 1.8rem;width:100%;
   background:linear-gradient(180deg,rgba(8,8,10,0),rgba(8,8,10,.96) 55%)}
 .folder .name{font-size:3rem;font-weight:700;line-height:1.25;max-height:2.5em;overflow:hidden;
-  white-space:nowrap;text-overflow:ellipsis}
+  white-space:nowrap;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:right}
 .folder .count{font-size:2.3rem;color:var(--amber);margin-top:.6rem}
 .folder.focused{border-color:var(--amber);transform:translateY(-.2rem)}
 
