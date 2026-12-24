@@ -459,12 +459,7 @@ private fun ContinueCard(entry: HistoryEntry, onResume: () -> Unit, onRestart: (
                 .background(Color(0xFF131318))
         ) {
             if (entry.icon != null) {
-                AsyncImage(
-                    model = entry.icon,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
+                Art(entry.icon, ArtShape.WIDE, Modifier.fillMaxSize())
             }
             Box(
                 Modifier

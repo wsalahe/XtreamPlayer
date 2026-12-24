@@ -148,6 +148,38 @@ object Repo {
         list
     }
 
+    private fun countsKey(server: Server, tab: Tab) = "cc|${server.id}|$tab"
+
+    fun peekCategoryCounts(server: Server, tab: Tab): Map<String, Int>? =
+        DiskCache.get(countsKey(server, tab))?.let { raw ->
+            runCatching {
+                val o = org.json.JSONObject(raw)
+                val m = HashMap<String, Int>(o.length())
+                for (k in o.keys()) m[k] = o.optInt(k)
+                m
+            }.getOrNull()
+        }
+
+    suspend fun categoryCounts(server: Server, tab: Tab): Map<String, Int> = withContext(Dispatchers.IO) {
+        peekCategoryCounts(server, tab)?.takeIf { it.isNotEmpty() }?.let { return@withContext it }
+        if (server.kind == ServerKind.M3U) {
+            val all = playlist(server)
+            val m = HashMap<String, Int>()
+            for (i in all) {
+                val k = i.categoryId ?: continue
+                m[k] = (m[k] ?: 0) + 1
+            }
+            return@withContext m
+        }
+        val m = XtreamApi(server).categoryCounts(tab)
+        if (m.isNotEmpty()) {
+            val o = org.json.JSONObject()
+            for ((k, v) in m) o.put(k, v)
+            DiskCache.put(countsKey(server, tab), o.toString())
+        }
+        m
+    }
+
     suspend fun count(server: Server, tab: Tab): Int = withContext(Dispatchers.IO) {
         val cached = DiskCache.get(countKey(server, tab), FRESH_MS)?.toIntOrNull()
         if (cached != null && cached > 0) return@withContext cached

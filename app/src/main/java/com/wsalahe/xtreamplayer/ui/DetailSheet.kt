@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -133,14 +134,9 @@ fun DetailOverlay(
                 .verticalScroll(rememberScrollState())
         ) {
             // backdrop
-            Box(Modifier.fillMaxWidth().height(300.dp)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 if (poster != null) {
-                    AsyncImage(
-                        model = poster,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    Art(poster, ArtShape.WIDE, Modifier.fillMaxSize())
                 } else {
                     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Kasb.Card2, Kasb.Ink))))
                 }

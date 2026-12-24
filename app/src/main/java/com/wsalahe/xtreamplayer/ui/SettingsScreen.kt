@@ -1,6 +1,8 @@
 package com.wsalahe.xtreamplayer.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,6 +103,162 @@ fun SettingsContent(vm: AppVm, onOpenServers: () -> Unit, onAddServer: () -> Uni
             }
         }
 
+        // artwork quality
+        KasbCard(accent = Kasb.Sand, contentPadding = PaddingValues(14.dp)) {
+            SettingHead(Glyph.MOVIES, Kasb.Sand, stringResource(R.string.images_title))
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.images_hint),
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = Kasb.Type.micro,
+                color = Kasb.Mut
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip(stringResource(R.string.images_full), !Images.dataSaver) {
+                    Images.setDataSaver(vm.getApplication(), false)
+                }
+                Chip(stringResource(R.string.images_saver), Images.dataSaver) {
+                    Images.setDataSaver(vm.getApplication(), true)
+                }
+            }
+        }
+
+        // updates
+        KasbCard(accent = Kasb.Amber, contentPadding = PaddingValues(14.dp)) {
+            SettingHead(Glyph.MOST, Kasb.Amber, stringResource(R.string.update_title))
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.update_current, BuildConfig.VERSION_NAME),
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = Kasb.Type.meta,
+                color = Kasb.Mut
+            )
+            Spacer(Modifier.height(10.dp))
+
+            val release = vm.updateRelease
+            when {
+                vm.updateProgress >= 0 -> {
+                    Text(
+                        stringResource(R.string.update_downloading, vm.updateProgress),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = Kasb.Type.meta,
+                        color = Kasb.Amber
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(Kasb.Line)
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth(vm.updateProgress / 100f)
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(Brush.linearGradient(listOf(Kasb.Copper, Kasb.Amber)))
+                        )
+                    }
+                }
+                vm.updateMessage == "update_downloaded" -> {
+                    Text(
+                        stringResource(R.string.update_ready_to_install),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = Kasb.Type.meta,
+                        color = Kasb.Txt
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    GradientButton(
+                        text = stringResource(R.string.update_install),
+                        modifier = Modifier.fillMaxWidth().height(44.dp),
+                        onClick = { vm.installDownloaded() }
+                    )
+                }
+                release != null -> {
+                    Text(
+                        stringResource(R.string.update_available, release.versionName, mb(release.sizeBytes)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontSize = Kasb.Type.body,
+                        color = Kasb.Txt
+                    )
+                    if (release.notes.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            release.notes.trim().lines().firstOrNull { it.isNotBlank() } ?: "",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = Kasb.Type.micro,
+                            color = Kasb.Mut,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GradientButton(
+                            text = stringResource(R.string.update_download),
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            enabled = !vm.updateBusy,
+                            onClick = { vm.downloadUpdate() }
+                        )
+                        GhostButton(
+                            text = stringResource(R.string.update_manual),
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            onClick = { vm.openUpdatePage() }
+                        )
+                    }
+                }
+                else -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GhostButton(
+                            text = if (vm.updateBusy) stringResource(R.string.update_checking) else stringResource(R.string.update_check),
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            onClick = { vm.checkUpdate(force = true) }
+                        )
+                        GhostButton(
+                            text = stringResource(R.string.update_manual),
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            onClick = { vm.openUpdatePage() }
+                        )
+                    }
+                }
+            }
+
+            if (vm.updatePermissionNeeded) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    stringResource(R.string.update_permission),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = Kasb.Type.micro,
+                    color = Kasb.Sand
+                )
+                Spacer(Modifier.height(6.dp))
+                GhostButton(
+                    text = stringResource(R.string.update_permission_btn),
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    onClick = { vm.openInstallPermission() }
+                )
+            }
+
+            vm.updateMessage?.takeIf { it.startsWith("update_") && it !in setOf("update_ready", "update_downloaded") }?.let { key ->
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(
+                        when (key) {
+                            "update_none" -> R.string.update_none
+                            "update_nonet" -> R.string.update_nonet
+                            "update_signature" -> R.string.update_signature
+                            else -> R.string.update_error
+                        }
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = Kasb.Type.micro,
+                    color = if (key == "update_none") Kasb.Mut else Kasb.Clay
+                )
+            }
+        }
+
         // about
         KasbCard(accent = null, contentPadding = PaddingValues(14.dp)) {
             SettingHead(Glyph.MOST, Kasb.Mut, stringResource(R.string.about))
@@ -121,6 +279,12 @@ fun SettingsContent(vm: AppVm, onOpenServers: () -> Unit, onAddServer: () -> Uni
 
         Spacer(Modifier.height(Kasb.Space.bottomBar))
     }
+}
+
+private fun mb(bytes: Long): String {
+    if (bytes <= 0) return ""
+    val m = bytes / (1024.0 * 1024.0)
+    return String.format("%.1f MB", m)
 }
 
 @Composable

@@ -235,7 +235,9 @@ tap_text "الرئيسية" "back-home-2"
 expect "الأقسام" "home-again-2"
 tap_text "مسلسلات" "tile-series" 0
 expect "المفضلة" "series-grid"
-sleep 4
+sleep 2
+tap_item "series-folder" 700
+sleep 7
 tap_item "series-card" 700
 expect_any "10-series-detail" "الحلقات" "الموسم" "تشغيل"
 shot 10-series-detail

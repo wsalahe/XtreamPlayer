@@ -17,6 +17,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -255,7 +256,7 @@ fun HeroCard(
     Box(
         modifier
             .fillMaxWidth()
-            .height(340.dp)
+            .aspectRatio(16f / 9f)
             .padding(top = rise)
             .graphicsLayer { this.alpha = alpha }
             .shadow(16.dp, RoundedCornerShape(Kasb.R.card), clip = false, ambientColor = Color(0x55E8A33D), spotColor = Color(0x40C9772E))
@@ -266,14 +267,7 @@ fun HeroCard(
             Shimmer(Modifier.fillMaxSize(), Kasb.R.card)
         }
         if (image != null) {
-            AsyncImage(
-                model = image,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                onSuccess = { loaded = true },
-                onError = { loaded = true },
-                modifier = Modifier.fillMaxSize()
-            )
+            Art(image, ArtShape.WIDE, Modifier.fillMaxSize())
         } else {
             Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF1A1712), Color(0xFF0A0A0C)))))
         }
@@ -410,7 +404,7 @@ fun PosterCard(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(210.dp)
+                .aspectRatio(2f / 3f)
                 .shadow(
                     if (pressed) 2.dp else 10.dp,
                     RoundedCornerShape(Kasb.R.card),
@@ -425,14 +419,7 @@ fun PosterCard(
                 Shimmer(Modifier.fillMaxSize(), Kasb.R.card)
             }
             if (item.icon != null) {
-                AsyncImage(
-                    model = item.icon,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    onSuccess = { loaded = true },
-                    onError = { loaded = true },
-                    modifier = Modifier.fillMaxSize()
-                )
+                Art(item.icon, ArtShape.POSTER, Modifier.fillMaxSize(), accent = accent)
             } else {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(item.name.take(2), style = MaterialTheme.typography.titleLarge, color = Kasb.Mut)

@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -329,18 +330,13 @@ fun MediaCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (poster) Modifier.height(200.dp) else Modifier.height(100.dp))
+                .then(if (poster) Modifier.aspectRatio(2f / 3f) else Modifier.aspectRatio(16f / 9f))
                 .clip(RoundedCornerShape(10.dp))
                 .background(Kasb.Ink2),
             contentAlignment = Alignment.Center
         ) {
             if (item.icon != null) {
-                AsyncImage(
-                    model = item.icon,
-                    contentDescription = null,
-                    contentScale = if (poster) ContentScale.Crop else ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize()
-                )
+                Art(item.icon, if (poster) ArtShape.POSTER else ArtShape.WIDE, Modifier.fillMaxSize())
             } else {
                 Text(
                     text = item.name.take(2),

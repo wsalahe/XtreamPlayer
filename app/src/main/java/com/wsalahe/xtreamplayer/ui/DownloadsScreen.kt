@@ -136,12 +136,7 @@ private fun DownloadRow(
                     .background(Kasb.Ink2)
             ) {
                 if (task.poster != null) {
-                    AsyncImage(
-                        model = task.poster,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    Art(task.poster, ArtShape.THUMB, Modifier.fillMaxSize())
                 }
             }
             Spacer(Modifier.width(12.dp))

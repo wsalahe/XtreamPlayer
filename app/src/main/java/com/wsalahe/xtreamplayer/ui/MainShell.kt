@@ -35,6 +35,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wsalahe.xtreamplayer.AppVm
@@ -97,175 +113,214 @@ fun MainShell(
 
 @Composable
 private fun BottomBar(tab: ShellTab, onTab: (ShellTab) -> Unit) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-    ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(Brush.verticalGradient(listOf(Kasb.Card2, Kasb.Ink2)))
-            .border(
-                1.dp,
-                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.02f))),
-                RoundedCornerShape(26.dp)
-            )
-            .padding(horizontal = 6.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        BarItem(ShellTab.LIVE, stringResource(R.string.live), tab, onTab, Modifier.weight(1f))
-        BarItem(ShellTab.MOVIES, stringResource(R.string.movies), tab, onTab, Modifier.weight(1f))
-        HomeBarButton(tab == ShellTab.HOME, Modifier.weight(1f)) { onTab(ShellTab.HOME) }
-        BarItem(ShellTab.SERIES, stringResource(R.string.series), tab, onTab, Modifier.weight(1f))
-        BarItem(ShellTab.DOWNLOADS, stringResource(R.string.downloads), tab, onTab, Modifier.weight(1f))
-    }
-    }
-}
+    val items = listOf(ShellTab.LIVE, ShellTab.MOVIES, ShellTab.HOME, ShellTab.SERIES, ShellTab.DOWNLOADS)
+    val labels = listOf(
+        stringResource(R.string.live),
+        stringResource(R.string.movies),
+        stringResource(R.string.home),
+        stringResource(R.string.series),
+        stringResource(R.string.downloads)
+    )
+    // the bar is a fixed size element: a huge system font must not be allowed to clip it
+    val d = LocalDensity.current
+    val capped = Density(d.density, minOf(d.fontScale, 1.15f))
 
-@Composable
-private fun HomeBarButton(selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(
-        modifier = modifier.clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    CompositionLocalProvider(LocalDensity provides capped) {
         Box(
             Modifier
-                .size(54.dp)
-                .offset(y = (-18).dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            if (selected) Kasb.Amber else Kasb.Copper,
-                            if (selected) Kasb.Copper else Kasb.Amber
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .shadow(
+                        22.dp,
+                        RoundedCornerShape(28.dp),
+                        clip = false,
+                        ambientColor = Color(0x88000000),
+                        spotColor = Color(0xAA000000)
+                    )
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Kasb.Card2.copy(alpha = 0.97f),
+                                Kasb.Card.copy(alpha = 0.94f),
+                                Kasb.Ink2.copy(alpha = 0.97f)
+                            )
                         )
                     )
-                )
-                .border(3.dp, Kasb.Ink, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            BarGlyph(ShellTab.HOME, if (selected) Kasb.Ink else Color.White, Modifier.size(24.dp))
+                    .border(
+                        1.dp,
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.03f))
+                        ),
+                        RoundedCornerShape(28.dp)
+                    )
+            ) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val slot = maxWidth / items.size
+                    val index = items.indexOf(tab).coerceAtLeast(0)
+                    val slide by animateDpAsState(
+                        targetValue = slot * index,
+                        animationSpec = tween(220, easing = FastOutSlowInEasing),
+                        label = "barPill"
+                    )
+                    // the moving capsule, with a warm glow under it
+                    Box(
+                        Modifier
+                            .offset(x = slide)
+                            .width(slot)
+                            .fillMaxHeight()
+                            .padding(horizontal = 5.dp, vertical = 6.dp)
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(22.dp))
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Kasb.Amber.copy(alpha = 0.22f), Kasb.Copper.copy(alpha = 0.10f))
+                                    )
+                                )
+                                .border(1.dp, Kasb.Amber.copy(alpha = 0.42f), RoundedCornerShape(22.dp))
+                        )
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.radialGradient(
+                                        listOf(Kasb.Amber.copy(alpha = 0.16f), Color.Transparent)
+                                    )
+                                )
+                        )
+                    }
+                    Row(Modifier.fillMaxSize()) {
+                        items.forEachIndexed { i, item ->
+                            val selected = item == tab
+                            val lift by animateDpAsState(
+                                targetValue = if (selected) (-2).dp else 0.dp,
+                                animationSpec = tween(200, easing = FastOutSlowInEasing),
+                                label = "barLift"
+                            )
+                            val tint by animateColorAsState(
+                                targetValue = if (selected) Kasb.Amber else Kasb.Mut,
+                                animationSpec = tween(200),
+                                label = "barTint"
+                            )
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                                        onTab(item)
+                                    },
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                NavGlyph(item, tint, Modifier.size(21.dp).offset(y = lift))
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    text = labels[i],
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = Kasb.Type.micro,
+                                    color = tint,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Clip,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
-        Text(
-            text = stringResource(R.string.home),
-            style = MaterialTheme.typography.labelSmall,
-            fontSize = Kasb.Type.micro,
-            color = if (selected) Kasb.Amber else Kasb.Mut,
-            modifier = Modifier.offset(y = (-14).dp)
-        )
     }
 }
 
+/**
+ * Line icons drawn for this bar: one stroke weight, round caps and joins, and a shared 21 dp box so
+ * they line up optically. Nothing here is a stock Material glyph.
+ */
 @Composable
-private fun BarItem(
-    item: ShellTab,
-    label: String,
-    current: ShellTab,
-    onTab: (ShellTab) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val selected = item == current
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(interactionSource = interaction, indication = null) { onTab(item) }
-            .padding(vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // the pill holds the glyph only: side by side with the label it clipped the Arabic word
-        Box(
-            Modifier
-                .clip(RoundedCornerShape(14.dp))
-                .then(
-                    if (selected) Modifier.background(Brush.linearGradient(listOf(Kasb.Copper, Kasb.Amber)))
-                    else Modifier
-                )
-                .padding(horizontal = 11.dp, vertical = 5.dp)
-        ) {
-            BarGlyph(
-                item,
-                if (selected) Kasb.Ink else if (focused) Kasb.Txt else Kasb.Mut,
-                Modifier.size(20.dp)
-            )
-        }
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            fontSize = Kasb.Type.micro,
-            color = if (selected) Kasb.Amber else Kasb.Mut,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Clip
-        )
-
-    }
-}
-
-@Composable
-private fun BarGlyph(tab: ShellTab, color: Color, modifier: Modifier = Modifier) {
+private fun NavGlyph(tab: ShellTab, color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
+        val sw = w * 0.085f
+        val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
         when (tab) {
             ShellTab.LIVE -> {
-                drawRoundRect(color, Offset(w * 0.08f, h * 0.16f), Size(w * 0.84f, h * 0.56f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f))
-                drawRect(Kasb.Ink2, Offset(w * 0.18f, h * 0.26f), Size(w * 0.64f, h * 0.36f))
-                drawRect(color, Offset(w * 0.38f, h * 0.78f), Size(w * 0.24f, h * 0.1f))
-                drawRect(color, Offset(w * 0.26f, h * 0.88f), Size(w * 0.48f, h * 0.08f))
-            }
-            ShellTab.MOVIES -> {
-                val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.11f)
                 drawRoundRect(
                     color,
-                    Offset(w * 0.04f, h * 0.16f),
-                    Size(w * 0.92f, h * 0.68f),
-                    androidx.compose.ui.geometry.CornerRadius(w * 0.14f),
+                    topLeft = Offset(w * 0.06f, h * 0.14f),
+                    size = Size(w * 0.88f, h * 0.60f),
+                    cornerRadius = CornerRadius(w * 0.16f),
                     style = stroke
                 )
-                drawRect(color, Offset(w * 0.24f, h * 0.30f), Size(w * 0.10f, h * 0.10f))
-                drawRect(color, Offset(w * 0.24f, h * 0.60f), Size(w * 0.10f, h * 0.10f))
-                drawRect(color, Offset(w * 0.66f, h * 0.30f), Size(w * 0.10f, h * 0.10f))
-                drawRect(color, Offset(w * 0.66f, h * 0.60f), Size(w * 0.10f, h * 0.10f))
+                drawLine(color, Offset(w * 0.32f, h * 0.90f), Offset(w * 0.68f, h * 0.90f), sw, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.50f, h * 0.74f), Offset(w * 0.50f, h * 0.90f), sw, StrokeCap.Round)
+            }
+            ShellTab.MOVIES -> {
+                drawRoundRect(
+                    color,
+                    topLeft = Offset(w * 0.06f, h * 0.18f),
+                    size = Size(w * 0.88f, h * 0.64f),
+                    cornerRadius = CornerRadius(w * 0.16f),
+                    style = stroke
+                )
+                for (fx in listOf(0.24f, 0.50f, 0.76f)) {
+                    drawLine(color, Offset(w * fx, h * 0.18f), Offset(w * fx, h * 0.82f), sw * 0.75f, StrokeCap.Round)
+                }
             }
             ShellTab.HOME -> {
-                val path = Path().apply {
-                    moveTo(w * 0.5f, h * 0.1f)
-                    lineTo(w * 0.94f, h * 0.48f)
-                    lineTo(w * 0.82f, h * 0.48f)
-                    lineTo(w * 0.82f, h * 0.9f)
-                    lineTo(w * 0.18f, h * 0.9f)
-                    lineTo(w * 0.18f, h * 0.48f)
-                    lineTo(w * 0.06f, h * 0.48f)
-                    close()
+                val roof = Path().apply {
+                    moveTo(w * 0.10f, h * 0.50f)
+                    lineTo(w * 0.50f, h * 0.14f)
+                    lineTo(w * 0.90f, h * 0.50f)
                 }
-                drawPath(path, color)
+                drawPath(roof, color, style = stroke)
+                val body = Path().apply {
+                    moveTo(w * 0.20f, h * 0.48f)
+                    lineTo(w * 0.20f, h * 0.86f)
+                    lineTo(w * 0.80f, h * 0.86f)
+                    lineTo(w * 0.80f, h * 0.48f)
+                }
+                drawPath(body, color, style = stroke)
             }
             ShellTab.SERIES -> {
-                for (i in 0..2) {
-                    val y = h * (0.14f + i * 0.26f)
-                    drawRoundRect(color, Offset(w * 0.1f, y), Size(w * 0.8f, h * 0.16f), androidx.compose.ui.geometry.CornerRadius(w * 0.06f))
-                }
-            }
-            ShellTab.SETTINGS -> {
-                drawCircle(color, radius = w * 0.34f, center = Offset(w * 0.5f, h * 0.5f))
-                drawCircle(Kasb.Ink2, radius = w * 0.15f, center = Offset(w * 0.5f, h * 0.5f))
+                drawRoundRect(
+                    color,
+                    topLeft = Offset(w * 0.06f, h * 0.30f),
+                    size = Size(w * 0.88f, h * 0.56f),
+                    cornerRadius = CornerRadius(w * 0.16f),
+                    style = stroke
+                )
+                drawLine(color, Offset(w * 0.24f, h * 0.14f), Offset(w * 0.76f, h * 0.14f), sw, StrokeCap.Round)
             }
             ShellTab.DOWNLOADS -> {
-                val p = Path().apply {
-                    moveTo(w * 0.5f, h * 0.12f)
-                    lineTo(w * 0.5f, h * 0.62f)
+                drawLine(color, Offset(w * 0.50f, h * 0.12f), Offset(w * 0.50f, h * 0.62f), sw, StrokeCap.Round)
+                val arrow = Path().apply {
                     moveTo(w * 0.30f, h * 0.44f)
-                    lineTo(w * 0.5f, h * 0.66f)
+                    lineTo(w * 0.50f, h * 0.64f)
                     lineTo(w * 0.70f, h * 0.44f)
                 }
-                drawPath(p, color, style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.11f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                drawLine(color, Offset(w * 0.24f, h * 0.84f), Offset(w * 0.76f, h * 0.84f), w * 0.11f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawPath(arrow, color, style = stroke)
+                val tray = Path().apply {
+                    moveTo(w * 0.12f, h * 0.72f)
+                    lineTo(w * 0.12f, h * 0.88f)
+                    lineTo(w * 0.88f, h * 0.88f)
+                    lineTo(w * 0.88f, h * 0.72f)
+                }
+                drawPath(tray, color, style = stroke)
+            }
+            else -> {
+                drawCircle(color, radius = w * 0.30f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
             }
         }
     }

@@ -60,6 +60,18 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         private set
     var counts by mutableStateOf<Map<Tab, Int>>(emptyMap())
 
+    /** The folder the viewer has open in the current section, and the last one per section. */
+    var openCategory by mutableStateOf<String?>(null)
+    var lastCategory by mutableStateOf<Map<Tab, String?>>(emptyMap())
+    var categoryCounts by mutableStateOf<Map<String, Int>>(emptyMap())
+
+    // ---- updates
+    var updateRelease by mutableStateOf<com.wsalahe.xtreamplayer.data.Updater.Release?>(null)
+    var updateProgress by mutableStateOf(-1)      // -1 idle, 0..100 while downloading
+    var updateBusy by mutableStateOf(false)
+    var updateMessage by mutableStateOf<String?>(null)  // update_ready / update_none / update_error / update_nonet / update_signature
+    var updatePermissionNeeded by mutableStateOf(false)
+
     /** One strong title for the home hero: real art, real plot, straight from the provider. */
     var featured by mutableStateOf<MediaItem?>(null)
 
@@ -128,15 +140,40 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun selectTab(t: Tab) {
         if (tab == t) return
         tab = t
+        // a section always opens on its folders
         selectedCategory = null
+        openCategory = null
         query = ""
         load()
     }
 
-    fun selectCategory(id: String?) {
-        if (selectedCategory == id) return
+    /** Opening a folder: remembered per section so the viewer can see where they were. */
+    fun openFolder(id: String) {
+        openCategory = id
         selectedCategory = id
+        lastCategory = lastCategory + (tab to id)
         load()
+    }
+
+    fun openFavourites() {
+        openCategory = "__fav"
+        selectedCategory = null
+        favOnly = true
+        lastCategory = lastCategory + (tab to "__fav")
+        load()
+    }
+
+    fun closeFolder() {
+        openCategory = null
+        selectedCategory = null
+        favOnly = false
+        items = emptyList()
+        error = null
+        loading = false
+    }
+
+    fun selectCategory(id: String?) {
+        if (id == null) closeFolder() else if (openCategory != id) openFolder(id)
     }
 
     private var loadToken = 0
@@ -145,45 +182,51 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         val server = current ?: return
         val myToken = ++loadToken
         error = null
-        // paint from disk first: the grid appears at once and the network only corrects it
+        // paint from disk first: folders and the open grid appear at once, the network corrects later
         val peekCats = Repo.peekCategories(server, tab)
         if (peekCats != null) categories = peekCats
-        val peekCat = selectedCategory ?: if (tab == Tab.LIVE) null else peekCats?.firstOrNull()?.id
-        val peek = Repo.peekItems(server, tab, peekCat)
-        if (peek != null) {
-            items = peek
-            loading = false
-        } else {
+        Repo.peekCategoryCounts(server, tab)?.let { categoryCounts = it }
+        val folder = openCategory
+        if (folder == null) {
             items = emptyList()
-            loading = true
+            loading = peekCats == null
+        } else {
+            val peek = Repo.peekItems(server, tab, folder)
+            if (peek != null) {
+                items = peek
+                loading = false
+            } else {
+                items = emptyList()
+                loading = true
+            }
         }
         viewModelScope.launch {
             try {
                 val cats = Repo.categories(server, tab)
-                // A film or series catalogue is tens of thousands of entries; opening one category
-                // keeps the grid instant and keeps the phone's memory sane.
-                val wanted = selectedCategory ?: if (tab == Tab.LIVE) null else cats.firstOrNull()?.id
-                val list = Repo.items(server, tab, wanted)
                 if (myToken != loadToken) return@launch
                 categories = cats
-                selectedCategory = wanted
-                items = list
+                if (folder == "__fav") {
+                    val all = Repo.index(server, tab)
+                    if (myToken != loadToken) return@launch
+                    items = all.filter { isFav(it) }
+                } else if (folder != null) {
+                    val list = Repo.items(server, tab, folder)
+                    if (myToken != loadToken) return@launch
+                    items = list
+                    catCounts = mapOf(folder to list.size)
+                }
                 loading = false
-                if (wanted == null) {
-                    counts = counts + (tab to list.size)
-                    val per = HashMap<String, Int>()
-                    for (i in list) {
-                        val key = i.categoryId ?: continue
-                        per[key] = (per[key] ?: 0) + 1
+                // the folder cards carry a count each; this is one pass over the list we already
+                // fetch, and it is kept on disk so the next visit is instant
+                if (categoryCounts.isEmpty()) {
+                    runCatching { Repo.categoryCounts(server, tab) }.getOrNull()?.let {
+                        if (myToken == loadToken) categoryCounts = it
                     }
-                    catCounts = per
-                } else {
-                    catCounts = mapOf(wanted to list.size)
                 }
             } catch (e: Exception) {
                 if (myToken != loadToken) return@launch
                 loading = false
-                error = describeError(server, e)
+                if (folder != null) error = describeError(server, e)
             }
         }
     }
@@ -387,5 +430,84 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             searchResults = out
             searching = false
         }
+    }
+
+    // ---- updates -------------------------------------------------------------
+
+    fun checkUpdate(force: Boolean = false) {
+        val app = getApplication<android.app.Application>()
+        viewModelScope.launch {
+            updateBusy = true
+            updateMessage = null
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    if (!force && com.wsalahe.xtreamplayer.data.Updater.metered(app)) return@runCatching null
+                    com.wsalahe.xtreamplayer.data.Updater.check(app, force)
+                }
+            }
+            updateBusy = false
+            result.onSuccess { r ->
+                updateRelease = r
+                updateMessage = if (r == null) "update_none" else "update_ready"
+            }.onFailure {
+                updateMessage = if (it is java.io.IOException) "update_nonet" else "update_error"
+            }
+        }
+    }
+
+    fun downloadUpdate() {
+        val app = getApplication<android.app.Application>()
+        val release = updateRelease ?: return
+        viewModelScope.launch {
+            updateBusy = true
+            updateProgress = 0
+            updateMessage = null
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    com.wsalahe.xtreamplayer.data.Updater.download(app, release) { pct, _ ->
+                        updateProgress = if (pct >= 0) pct else 0
+                    }
+                }
+            }
+            updateBusy = false
+            updateProgress = -1
+            result.onSuccess { file ->
+                updateMessage = "update_downloaded"
+                if (com.wsalahe.xtreamplayer.data.Updater.canInstall(app)) {
+                    runCatching { com.wsalahe.xtreamplayer.data.Updater.install(app, file) }
+                        .onFailure { updateMessage = "update_error" }
+                } else {
+                    updatePermissionNeeded = true
+                }
+            }.onFailure {
+                updateMessage = if (it is java.io.IOException) "update_nonet" else "update_error"
+            }
+        }
+    }
+
+    fun installDownloaded() {
+        val app = getApplication<android.app.Application>()
+        val file = java.io.File(app.cacheDir, "update/update.apk")
+        if (!file.exists()) {
+            updateMessage = "update_error"
+            return
+        }
+        if (!com.wsalahe.xtreamplayer.data.Updater.canInstall(app)) {
+            updatePermissionNeeded = true
+            return
+        }
+        runCatching { com.wsalahe.xtreamplayer.data.Updater.install(app, file) }
+            .onFailure { updateMessage = "update_signature" }
+    }
+
+    fun openInstallPermission() {
+        com.wsalahe.xtreamplayer.data.Updater.openInstallPermission(getApplication())
+    }
+
+    fun openUpdatePage() {
+        com.wsalahe.xtreamplayer.data.Updater.openPage(
+            getApplication(),
+            updateRelease?.pageUrl ?: "https://github.com/wsalahe/XtreamPlayer/releases/latest"
+        )
     }
 }

@@ -43,6 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,6 +65,13 @@ fun BrowseScreen(
 ) {
     var detail by remember { mutableStateOf<MediaItem?>(null) }
     LaunchedEffect(tab) { vm.selectTab(tab) }
+
+    val openFolder = vm.openCategory
+    if (openFolder == null) {
+        FolderScreen(vm, tab)
+        return
+    }
+    androidx.activity.compose.BackHandler { vm.closeFolder() }
     var showKeypad by remember { mutableStateOf(false) }
     val list = vm.visibleItems()
     val poster = tab != Tab.LIVE
@@ -73,15 +82,30 @@ fun BrowseScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(Kasb.Card2)
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(13.dp))
+                    .clickable { vm.closeFolder() },
+                contentAlignment = Alignment.Center
+            ) {
+                ChevronBack(Kasb.Txt, 9.dp)
+            }
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = when (tab) {
+                    text = if (vm.openCategory == "__fav") stringResource(R.string.favourites)
+                    else vm.categories.firstOrNull { it.id == vm.openCategory }?.name ?: when (tab) {
                         Tab.LIVE -> stringResource(R.string.live)
                         Tab.MOVIES -> stringResource(R.string.movies)
                         Tab.SERIES -> stringResource(R.string.series)
                     },
                     style = MaterialTheme.typography.displayLarge,
-                    fontSize = Kasb.Type.screen
+                    fontSize = Kasb.Type.screen,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
@@ -135,22 +159,6 @@ fun BrowseScreen(
         }
 
         Spacer(Modifier.height(10.dp))
-
-        LazyRow(
-            contentPadding = PaddingValues(start = 16.dp, end = 40.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (tab == Tab.LIVE) {
-                item { Chip(stringResource(R.string.all), vm.selectedCategory == null) { vm.selectCategory(null) } }
-            }
-            item { Chip(stringResource(R.string.favourites), vm.favOnly) { vm.updateFavOnly(!vm.favOnly) } }
-            items(vm.categories, key = { it.id }) { cat ->
-                val n = vm.catCounts[cat.id]
-                Chip(if (n != null) cat.name + " · " + n else cat.name, vm.selectedCategory == cat.id) {
-                    vm.selectCategory(cat.id)
-                }
-            }
-        }
 
         Spacer(Modifier.height(6.dp))
 
@@ -259,6 +267,144 @@ fun BrowseScreen(
                 }
             }
         )
+    }
+}
+
+/** The section opens here: the folders of the line, each with how much is inside it. */
+@Composable
+private fun FolderScreen(vm: AppVm, tab: Tab) {
+    val cats = vm.categories
+    val counts = vm.categoryCounts
+    val last = vm.lastCategory[tab]
+
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = when (tab) {
+                        Tab.LIVE -> stringResource(R.string.live)
+                        Tab.MOVIES -> stringResource(R.string.movies)
+                        Tab.SERIES -> stringResource(R.string.series)
+                    },
+                    style = MaterialTheme.typography.displayLarge,
+                    fontSize = Kasb.Type.screen
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = (vm.current?.name ?: "") + " · " + stringResource(R.string.folders_count, cats.size),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = Kasb.Type.meta,
+                    color = Kasb.Mut,
+                    maxLines = 1
+                )
+            }
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(Kasb.Card2)
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(13.dp))
+                    .clickable { vm.load() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Filled.Refresh, contentDescription = null, tint = Kasb.Mut, modifier = Modifier.size(18.dp))
+            }
+        }
+
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when {
+                cats.isEmpty() && vm.loading -> LoadingBox()
+                cats.isEmpty() && vm.error != null -> ErrorBox(limitMessage(vm, vm.error)) { vm.load() }
+                cats.isEmpty() -> EmptyState(
+                    title = stringResource(R.string.no_results),
+                    subtitle = stringResource(R.string.empty_hint)
+                )
+                else -> LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = Kasb.Space.bottomBar),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        FolderCard(
+                            name = stringResource(R.string.favourites),
+                            count = null,
+                            accent = Kasb.Clay,
+                            marked = false,
+                            onClick = { vm.openFavourites() }
+                        )
+                    }
+                    items(cats, key = { it.id }) { cat ->
+                        FolderCard(
+                            name = cat.name,
+                            count = counts[cat.id],
+                            accent = when (tab) {
+                                Tab.LIVE -> Kasb.Amber
+                                Tab.MOVIES -> Kasb.Copper
+                                Tab.SERIES -> Kasb.Sand
+                            },
+                            marked = cat.id == last,
+                            onClick = { vm.openFolder(cat.id) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FolderCard(name: String, count: Int?, accent: Color, marked: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Brush.verticalGradient(listOf(Kasb.Card2, Kasb.Card)))
+            .border(
+                if (marked) 1.2.dp else 1.dp,
+                if (marked) accent.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.07f),
+                RoundedCornerShape(18.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleMedium,
+                fontSize = Kasb.Type.card,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(6.dp))
+            ChevronBack(Kasb.Mut, 8.dp, 1.5.dp)
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (count == null) {
+                Shimmer(Modifier.width(46.dp).height(12.dp), 5.dp)
+            } else {
+                Text(
+                    text = stringResource(R.string.items_count, count),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = Kasb.Type.micro,
+                    color = accent
+                )
+            }
+            if (marked) {
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.last_opened),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = Kasb.Type.micro,
+                    color = Kasb.Mut
+                )
+            }
+        }
     }
 }
 

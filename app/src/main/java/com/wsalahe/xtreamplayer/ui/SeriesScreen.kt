@@ -91,7 +91,7 @@ fun SeriesScreen(
                                 .background(Kasb.Card2)
                         ) {
                             if (item.icon != null) {
-                                AsyncImage(model = item.icon, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                Art(item.icon, ArtShape.THUMB, Modifier.fillMaxSize())
                             }
                         }
                         Spacer(Modifier.width(12.dp))
