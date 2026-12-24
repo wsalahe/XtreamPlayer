@@ -197,8 +197,18 @@ sleep 2
 verify_credentials
 shot 03-filled
 
+log "INFO adb=$(timeout 20 adb devices | tail -n +2 | head -1) boot=$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
 tap_text "حفظ" "save"
-expect "الأقسام" "04-after-save"
+if ! wait_text "الأقسام" 25; then
+  log "FAIL 04-after-save"
+  log "INFO after-save adb=$(timeout 20 adb devices | tail -n +2 | head -1) boot=$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+  timeout 20 adb shell dumpsys activity activities 2>/dev/null | grep -m3 -i "mResumedActivity\|topResumedActivity" | sed 's/^/INFO activity: /' >> "$STEPS"
+  timeout 20 adb shell dumpsys meminfo com.wsalahe.xtreamplayer 2>/dev/null | head -12 | sed 's/^/INFO mem: /' >> "$STEPS"
+  timeout 20 adb exec-out screencap -p > shots/after-save-raw.png 2>/dev/null
+  log "INFO after-save shot bytes=$(wc -c < shots/after-save-raw.png)"
+else
+  log "OK   04-after-save"
+fi
 # the tile counts come from the full category lists, so the home frame waits for a real number
 for i in $(seq 1 24); do
   dump /tmp/c.xml
