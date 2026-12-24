@@ -125,6 +125,7 @@ function via(u) {
 }
 function lineIsHttp() { return !!(S.server && /^http:/i.test(S.server.base)); }
 function netHint(e) {
+  if (e && e.tooBig) return 'قايمة الأقسام على سيرفرك أكبر من اللي الوصلة بتشيله دلوقتي. مش مشكلة في السيرفر، هتتحل من عندنا.';
   if (location.protocol === 'https:' && lineIsHttp() && !PROXY)
     return 'الصفحة شغالة على https وسيرفرك على http، فالمتصفح رافض الطلب قبل ما يوصله. محتاج الوصلة الوسيطة.';
   return e && e.message ? e.message : 'الشبكة مش راضية';
@@ -201,6 +202,7 @@ function artBefore(text, before) {
 
 function getText(url) {
   return fetch(url, { cache: 'no-store' }).then(function (r) {
+    if (r.status === 413) { var big = new Error('TOO_BIG'); big.tooBig = true; throw big; }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.text();
   });
@@ -267,7 +269,7 @@ function openTab(tab) {
     S.art = r.art;
     renderFolders();
   }).catch(function (e) {
-    toast('مش عارف أجيب الأقسام: ' + e.message, 5000);
+    toast('مش عارف أجيب الأقسام: ' + netHint(e), 5000);
   });
 }
 
@@ -301,7 +303,7 @@ function foldersFromM3u() {
     S.counts = {};
     S.cats.forEach(function (c) { S.counts[c.id] = c.n; });
     renderFolders();
-  }).catch(function (e) { toast('اللينك مش راضي يفتح: ' + e.message, 5000); });
+  }).catch(function (e) { toast('اللينك مش راضي يفتح: ' + netHint(e), 5000); });
 }
 
 function renderFolders() {
@@ -358,7 +360,7 @@ function openFolder(cat) {
       };
     });
     renderItems();
-  }).catch(function (e) { toast('القسم مش راضي يفتح: ' + e.message, 5000); });
+  }).catch(function (e) { toast('القسم مش راضي يفتح: ' + netHint(e), 5000); });
 }
 
 function renderItems() {
@@ -441,7 +443,7 @@ function openSeries(it) {
     $('grid-title').textContent = it.name + ' · حلقات';
     show('screen-grid');
     renderItems();
-  }).catch(function (e) { toast('الحلقات مش راضية تيجي: ' + e.message, 4000); });
+  }).catch(function (e) { toast('الحلقات مش راضية تيجي: ' + netHint(e), 4000); });
 }
 
 /* ---------- playback ---------- */
@@ -476,7 +478,12 @@ function play(it) {
   if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
   var native = v.canPlayType('application/vnd.apple.mpegurl');
   var isHls = /\.m3u8(\?|$)/i.test(url);
-  function fail(msg) { $('player-msg').textContent = msg; }
+  function fail(msg) {
+    if (location.protocol === 'https:' && lineIsHttp()) {
+      msg = 'الصفحة دي https وسيرفرك http، فالمتصفح مش هيسمح بالتشغيل هنا. افتح نسخة http: ' + location.href.replace(/^https:/, 'http:');
+    }
+    $('player-msg').textContent = msg;
+  }
   if (isHls && !native && window.Hls && window.Hls.isSupported()) {
     hls = new window.Hls({ maxBufferLength: 30, enableWorker: true });
     hls.on(window.Hls.Events.ERROR, function (_e, data) {
@@ -532,7 +539,7 @@ function searchSection(q) {
     renderInto(box, out);
   }).catch(function (e) {
     box.innerHTML = '';
-    box.appendChild(el('div', 'row', 'البحث مش راضي يشتغل: ' + e.message));
+    box.appendChild(el('div', 'row', 'البحث مش راضي يشتغل: ' + netHint(e)));
   });
 }
 function renderInto(box, list) {
