@@ -50,7 +50,9 @@ object Updater {
         val p = prefs(context)
         val cachedAt = p.getLong("checked_at", 0L)
         if (!force && System.currentTimeMillis() - cachedAt < CACHE_MS) {
-            p.getString("cached", null)?.let { return parseCached(it) }
+            p.getString("cached", null)?.let { raw ->
+                parseCached(raw)?.let { return it.takeIf { r -> isNewer(r) && r.apkUrl.isNotEmpty() } }
+            }
         }
         val body = Http.get(API, 15000)
         val root = JSONObject(body)
@@ -82,20 +84,34 @@ object Updater {
                 }
             }
         }
-        // a release without version.json still counts if its tag is newer than what we run
-        if (code <= 0) code = tagCode(tag)
         val release = Release(code, name, notes, size, apk, page)
         p.edit().putLong("checked_at", System.currentTimeMillis())
             .putString("cached", encode(release)).apply()
-        return release.takeIf { it.versionCode > BuildConfig.VERSION_CODE && it.apkUrl.isNotEmpty() }
+        return release.takeIf { isNewer(it) && it.apkUrl.isNotEmpty() }
     }
 
-    private fun tagCode(tag: String): Int {
-        val parts = tag.split('.', '-')
-        val major = parts.getOrNull(0)?.toIntOrNull() ?: 0
-        val minor = parts.getOrNull(1)?.toIntOrNull() ?: 0
-        val patch = parts.getOrNull(2)?.toIntOrNull() ?: 0
-        return major * 10000 + minor * 100 + patch
+    /**
+     * A release is newer when its published version code beats the installed one. Releases that
+     * predate the code file are compared by name, so an old release can never look like an update
+     * to a newer build just because its tag parses to a big number.
+     */
+    private fun isNewer(r: Release): Boolean {
+        if (r.versionCode > 0) return r.versionCode > BuildConfig.VERSION_CODE
+        return semverNewer(r.versionName, BuildConfig.VERSION_NAME)
+    }
+
+    private fun parts(v: String): List<Int> =
+        v.removePrefix("v").substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
+
+    private fun semverNewer(remote: String, local: String): Boolean {
+        val a = parts(remote)
+        val b = parts(local)
+        for (i in 0 until maxOf(a.size, b.size)) {
+            val x = a.getOrElse(i) { 0 }
+            val y = b.getOrElse(i) { 0 }
+            if (x != y) return x > y
+        }
+        return false
     }
 
     private fun encode(r: Release) = JSONObject()
