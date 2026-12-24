@@ -503,34 +503,55 @@ function barAutoHide() {
   barTimer = setTimeout(function () { bar.classList.add('dim'); }, 3500);
 }
 
-function play(it) {
+function play(it, isRetry) {
   var url = it.url || streamUrl(it);
   $('player-title').textContent = it.name;
   $('player-msg').textContent = '';
   $('player').classList.remove('hidden');
-  S.stack.push('player');
+  if (!isRetry) {
+    S.stack.push('player');
+    try { history.pushState({ xtplayer: 1 }, ''); } catch (e) {}
+  }
   S.played = it;
   S.playedIdx = (typeof it.idx === 'number') ? it.idx : S.playedIdx;
-  try { history.pushState({ xtplayer: 1 }, ''); } catch (e) {}
   barAutoHide();
   var v = $('video');
   if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
   var native = v.canPlayType('application/vnd.apple.mpegurl');
   var isHls = /\.m3u8(\?|$)/i.test(url);
+  var retryBtn = $('player-retry');
+  if (retryBtn) retryBtn.classList.add('hidden');
   function fail(msg) {
+    if (retryBtn) retryBtn.classList.add('hidden');
     if (location.protocol === 'https:' && lineIsHttp()) {
       msg = 'الصفحة دي https وسيرفرك http، فالمتصفح مش هيسمح بالتشغيل هنا. افتح نسخة http: ' + location.href.replace(/^https:/, 'http:');
     }
     $('player-msg').textContent = msg;
   }
+  /* 458 and 401 are the panel's way of saying the line is already in use from
+     another device, which is a different problem from a dead channel and has
+     its own fix: close the other device, then try again. */
+  function busyFail() {
+    $('player-msg').textContent = 'الخط مشغول من جهاز تاني. اقفل القناة على الجهاز التاني واضغط جرّب تاني.';
+    if (retryBtn) { retryBtn.classList.remove('hidden'); setFocus(retryBtn); }
+  }
   if (isHls && !native && window.Hls && window.Hls.isSupported()) {
     hls = new window.Hls({ maxBufferLength: 30, enableWorker: true });
+    var manifestOk = false;
     hls.on(window.Hls.Events.ERROR, function (_e, data) {
-      if (data && data.fatal) { fail('مش قادر يشغّل القناة دي.'); tsOnlyHint(it); }
+      if (!data || !data.fatal) return;
+      var code = data.response && data.response.code;
+      if (code === 458 || code === 401) { busyFail(); return; }
+      fail('مش قادر يشغّل القناة دي.');
+      /* The ts probe opens a second connection on a line that allows one, so it
+         only runs when the line answered and the media still failed: either the
+         manifest parsed and the fragments did not, or the m3u8 was simply not
+         there (404), which is how a ts-only channel shows up. */
+      if (manifestOk || code === 404) tsOnlyHint(it);
     });
     hls.loadSource(url);
     hls.attachMedia(v);
-    hls.on(window.Hls.Events.MANIFEST_PARSED, function () { v.play().catch(function () {}); });
+    hls.on(window.Hls.Events.MANIFEST_PARSED, function () { manifestOk = true; v.play().catch(function () {}); });
   } else {
     v.onerror = function () { fail('مش قادر يشغّل القناة دي.'); tsOnlyHint(it); };
     v.src = url;
@@ -689,6 +710,7 @@ document.addEventListener('click', function (e) {
     if (act) {
       if (act === 'add') { show('screen-add'); S.stack = ['screen-servers', 'screen-add']; firstFocus(); }
       if (act === 'save') addServer();
+      if (act === 'retry') { if (S.played) play(S.played, true); }
       if (act === 'back') goBack();
       return;
     }

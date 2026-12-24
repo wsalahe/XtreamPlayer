@@ -708,7 +708,14 @@ document.addEventListener('click', function (e) {
   while (t && t !== document.body) {
     var act = t.dataset && t.dataset.act;
     if (act) {
-      if (act === 'add') { show('screen-add'); S.stack = ['screen-servers', 'screen-add']; firstFocus(); }
+      if (act === 'add') {
+        show('screen-add');
+        S.stack = ['screen-servers', 'screen-add'];
+        /* the host is not the secret, and typing it on a remote is the worst
+           part of first run, so the form starts on the line he actually uses */
+        if (!$('f-host').value) $('f-host').value = 'http://blue4k.net:8880';
+        firstFocus();
+      }
       if (act === 'save') addServer();
       if (act === 'retry') { if (S.played) play(S.played, true); }
       if (act === 'back') goBack();
