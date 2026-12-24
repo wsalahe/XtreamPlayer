@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
@@ -82,12 +81,14 @@ fun Art(
         if (url != null && natural in 1 until (w * 0.62).toInt()) {
             // a small source: fill the frame with a soft blurred copy so there are no black bars,
             // then draw the real image at its own size on top of it
+            // a quarter-size copy, stretched: soft like a blur without a RenderEffect, which
+            // crashed the software GPU on the emulator and is not free on cheap phones either
             AsyncImage(
                 model = ImageRequest.Builder(ctx).data(url).size(w / 4, h / 4).build(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                alpha = 0.42f,
-                modifier = Modifier.fillMaxSize().blur(18.dp)
+                alpha = 0.55f,
+                modifier = Modifier.fillMaxSize()
             )
         }
         if (url != null) {
