@@ -437,6 +437,25 @@ function openSeries(it) {
 
 /* ---------- playback ---------- */
 var hls = null;
+/* A browser can only play HLS. Panels usually serve /live/<user>/<pass>/<id>.m3u8
+   for that, and /live/.../<id>.ts when the channel exists only as a transport
+   stream, which no browser can decode. Ask for HLS by extension, and when the
+   panel only has ts, say so instead of leaving a black screen. */
+function tsOnlyHint(it) {
+  if (!S.server || S.server.kind === 'm3u' || !it || !it.id) return;
+  var cred = encodeURIComponent(S.server.user) + '/' + encodeURIComponent(S.server.pass);
+  var tsUrl = via(S.server.base + '/live/' + cred + '/' + it.id + '.ts');
+  var ctl = window.AbortController ? new AbortController() : null;
+  fetch(tsUrl, { headers: { Range: 'bytes=0-1' }, signal: ctl ? ctl.signal : undefined })
+    .then(function (r) {
+      if (ctl) { try { ctl.abort(); } catch (e) {} }
+      if (r.ok || r.status === 206 || r.status === 403) {
+        $('player-msg').textContent = 'القناة دي متاحة بصيغة ts بس، والمتصفح مايشغّلهاش. جرّب قناة تانية، أو شغّلها من تطبيق الموبايل.';
+      }
+    })
+    .catch(function () {});
+}
+
 function play(it) {
   var url = it.url || streamUrl(it);
   $('player-title').textContent = it.name;
@@ -451,12 +470,13 @@ function play(it) {
   if (isHls && !native && window.Hls && window.Hls.isSupported()) {
     hls = new window.Hls({ maxBufferLength: 30, enableWorker: true });
     hls.on(window.Hls.Events.ERROR, function (_e, data) {
-      if (data && data.fatal) fail('مش قادر يشغّل: ' + (data.details || 'خطأ في البث'));
+      if (data && data.fatal) { fail('مش قادر يشغّل القناة دي.'); tsOnlyHint(it); }
     });
     hls.loadSource(url);
     hls.attachMedia(v);
     hls.on(window.Hls.Events.MANIFEST_PARSED, function () { v.play().catch(function () {}); });
   } else {
+    v.onerror = function () { fail('مش قادر يشغّل القناة دي.'); tsOnlyHint(it); };
     v.src = url;
     v.play().catch(function () { fail('دوس تشغيل من الريموت'); });
   }
