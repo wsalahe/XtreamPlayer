@@ -1,0 +1,9 @@
+name = "xtream-player-proxy"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://wsalahe.github.io"
+# his line's host only, so this is not an open proxy
+ALLOWED_HOSTS = "sales.vivotv.vip,blue4k.net"
+MAX_BYTES = "0"

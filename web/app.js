@@ -114,19 +114,35 @@ function serverById(id) {
 }
 
 /* ---------- xtream ---------- */
+/* The page is served over https; a plain-http line is blocked before the request
+   leaves, and the panel sends no CORS headers either. When a middle layer is
+   configured in config.js every line request goes through it. */
+var PROXY = (window.XTREAM_PROXY || '').replace(/\/+$/, '');
+function via(u) {
+  if (!PROXY) return u;
+  if (u.indexOf('http') !== 0) return u;
+  return PROXY + '/p?u=' + encodeURIComponent(u);
+}
+function lineIsHttp() { return !!(S.server && /^http:/i.test(S.server.base)); }
+function netHint(e) {
+  if (location.protocol === 'https:' && lineIsHttp() && !PROXY)
+    return 'الصفحة شغالة على https وسيرفرك على http، فالمتصفح رافض الطلب قبل ما يوصله. محتاج الوصلة الوسيطة.';
+  return e && e.message ? e.message : 'الشبكة مش راضية';
+}
+
 function apiUrl(action, extra) {
   var s = S.server;
   var q = 'username=' + encodeURIComponent(s.user) + '&password=' + encodeURIComponent(s.pass);
   if (action) q += '&action=' + action;
   if (extra) q += '&' + extra;
-  return s.base + '/player_api.php?' + q;
+  return via(s.base + '/player_api.php?' + q);
 }
 function streamUrl(item) {
   var s = S.server;
   var cred = encodeURIComponent(s.user) + '/' + encodeURIComponent(s.pass);
-  if (item.tab === 'live') return s.base + '/live/' + cred + '/' + item.id + '.m3u8';
-  if (item.tab === 'movies') return s.base + '/movie/' + cred + '/' + item.id + '.' + (item.ext || 'mp4');
-  return s.base + '/series/' + cred + '/' + item.id + '.' + (item.ext || 'mp4');
+  if (item.tab === 'live') return via(s.base + '/live/' + cred + '/' + item.id + '.m3u8');
+  if (item.tab === 'movies') return via(s.base + '/movie/' + cred + '/' + item.id + '.' + (item.ext || 'mp4'));
+  return via(s.base + '/series/' + cred + '/' + item.id + '.' + (item.ext || 'mp4'));
 }
 function actionFor(tab) {
   return tab === 'live' ? 'get_live_streams' : tab === 'movies' ? 'get_vod_streams' : 'get_series';
@@ -524,14 +540,14 @@ function addServer() {
     return;
   }
   msg.textContent = 'بيتأكد من السيرفر…';
-  fetch(s.base + '/player_api.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass))
+  fetch(via(s.base + '/player_api.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass)))
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || !d.user_info || String(d.user_info.auth) !== '1') throw new Error('بيانات الدخول مش مظبوطة');
       S.servers.push(s); saveServers(); renderServers(); openServer(s.id);
     })
     .catch(function (e) {
-      msg.textContent = 'مش عارف أدخل: ' + e.message;
+      msg.textContent = 'مش عارف أدخل: ' + netHint(e);
     });
 }
 
