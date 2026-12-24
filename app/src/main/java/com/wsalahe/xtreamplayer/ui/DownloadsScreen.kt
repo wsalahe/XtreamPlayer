@@ -230,9 +230,9 @@ fun humanSize(bytes: Long): String {
     val mb = kb / 1024.0
     val gb = mb / 1024.0
     return when {
-        gb >= 1 -> String.format("%.1f GB", gb)
-        mb >= 1 -> String.format("%.0f MB", mb)
-        else -> String.format("%.0f KB", kb)
+        gb >= 1 -> String.format(java.util.Locale.US, "%.1f GB", gb)
+        mb >= 1 -> String.format(java.util.Locale.US, "%.0f MB", mb)
+        else -> String.format(java.util.Locale.US, "%.0f KB", kb)
     }
 }
 

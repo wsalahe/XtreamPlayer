@@ -284,7 +284,7 @@ fun SettingsContent(vm: AppVm, onOpenServers: () -> Unit, onAddServer: () -> Uni
 private fun mb(bytes: Long): String {
     if (bytes <= 0) return ""
     val m = bytes / (1024.0 * 1024.0)
-    return String.format("%.1f MB", m)
+    return String.format(java.util.Locale.US, "%.1f MB", m)
 }
 
 @Composable

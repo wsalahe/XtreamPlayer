@@ -297,8 +297,8 @@ sleep 4
 # ---------------------------------------------------------------- search
 tap_text "الرئيسية" "home-for-search"
 expect "الأقسام" "home-for-search-ok"
-timeout 30 adb shell input tap 68 176
-log "TAP  open-search at 68 176"
+timeout 30 adb shell input tap 102 264
+log "TAP  open-search at 102 264"
 sleep 4
 dump /tmp/s.xml
 log "INFO search screen: $($UI texts /tmp/s.xml | head -3 | tr '\n' ' ')"
