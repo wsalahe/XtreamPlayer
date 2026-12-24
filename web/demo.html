@@ -107,13 +107,17 @@
     openServer('demo');
     var view = (/view=([a-z]+)/.exec(location.search) || [])[1] || '';
     if (!view) return;
-    setTimeout(function () {
-      var cat = S.cats[1] || S.cats[0];
-      openFolder(cat);
-      if (view === 'sheet') {
-        setTimeout(function () { if (S.items.length) openItem(S.items[0]); }, 500);
-      }
-    }, 500);
+    if (view === 'sheet') {
+      setTimeout(function () {
+        openTab('movies');
+        setTimeout(function () {
+          openFolder(S.cats[1] || S.cats[0]);
+          setTimeout(function () { if (S.items.length) openItem(S.items[0]); }, 700);
+        }, 700);
+      }, 500);
+      return;
+    }
+    setTimeout(function () { openFolder(S.cats[1] || S.cats[0]); }, 500);
   }, 60);
 </script>
 </body>
