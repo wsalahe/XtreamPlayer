@@ -171,7 +171,7 @@ function artBefore(text, before) {
   var st = j;
   while (j < seg.length && seg[j] !== '"') j++;
   var v = seg.substring(st, j);
-  return v.indexOf('http') === 0 ? v : '';
+  return (v.indexOf('http') === 0 || v.indexOf('data:image') === 0) ? v : '';
 }
 
 function getText(url) {

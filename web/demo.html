@@ -102,7 +102,19 @@
 <script src="app.js?v=2"></script>
 <script>
   // land on the folders screen so the frame shows the real layout, not the empty entry form
-  setTimeout(function () { if (window.S && S.servers.length) { openServer('demo'); } }, 60);
+  setTimeout(function () {
+    if (!window.S || !S.servers.length) return;
+    openServer('demo');
+    var view = (/view=([a-z]+)/.exec(location.search) || [])[1] || '';
+    if (!view) return;
+    setTimeout(function () {
+      var cat = S.cats[1] || S.cats[0];
+      openFolder(cat);
+      if (view === 'sheet') {
+        setTimeout(function () { if (S.items.length) openItem(S.items[0]); }, 500);
+      }
+    }, 500);
+  }, 60);
 </script>
 </body>
 </html>
