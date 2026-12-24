@@ -1,0 +1,11 @@
+name = "xtream-player-web"
+compatibility_date = "2024-11-01"
+workers_dev = true
+# Serves the player itself as static files, on workers.dev over plain http as well
+# as https. An http page has no mixed content, so the TV can fetch his stream
+# directly from the panel's own stream host, exactly as the phone app does.
+# No routes, no custom domain, nothing on kasb.us.ci.
+
+[assets]
+directory = "../web"
+not_found_handling = "single-page-application"
