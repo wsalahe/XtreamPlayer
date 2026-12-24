@@ -95,8 +95,15 @@
     return Promise.resolve({ ok: true, status: 200, text: function () { return Promise.resolve(JSON.stringify(body)); },
       json: function () { return Promise.resolve(body); } });
   };
+  // seed the demo line, then put the browser's own list back so opening the fixture on a real
+  // television cannot leave a fake server behind in the product
+  var previous = localStorage.getItem('kasb.servers.v1');
   localStorage.setItem('kasb.servers.v1', JSON.stringify([{ id: 'demo', name: 'سيرفر تجريبي', base: 'demo://line',
     user: 'demo', pass: 'demo', kind: 'xtream' }]));
+  setTimeout(function () {
+    if (previous === null) localStorage.removeItem('kasb.servers.v1');
+    else localStorage.setItem('kasb.servers.v1', previous);
+  }, 2500);
 })();
 </script>
 <script src="app.js?v=5"></script>
