@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كسب - عرض تجريبي (بيانات وهمية)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div id="brand">كسب</div>
+    <div id="where"></div>
+    <div id="clock"></div>
+  </header>
+  <main id="stage">
+    <section id="screen-servers" class="screen"><h1>السيرفرات</h1><div id="server-list" class="rows"></div>
+      <div class="actions"><button class="btn focusable" data-act="add">إضافة سيرفر</button></div></section>
+    <section id="screen-add" class="screen"><h1>إضافة سيرفر</h1>
+      <div class="form">
+        <label>الاسم</label><input id="f-name" class="focusable" type="text" value="السيرفر">
+        <label>اللينك (m3u أو اكستريم)</label><input id="f-host" class="focusable" type="text" placeholder="http://host:port">
+        <label>اسم المستخدم</label><input id="f-user" class="focusable" type="text">
+        <label>الباسورد</label><input id="f-pass" class="focusable" type="password">
+      </div>
+      <div class="actions"><button class="btn primary focusable" data-act="save">حفظ</button>
+        <button class="btn focusable" data-act="back">رجوع</button></div>
+      <p id="add-msg" class="msg"></p></section>
+    <section id="screen-folders" class="screen"><h1 id="folders-title">الأقسام</h1><div id="folder-grid" class="folders"></div></section>
+    <section id="screen-grid" class="screen"><h1 id="grid-title"></h1><div id="item-grid" class="items"></div></section>
+    <section id="screen-search" class="screen"><h1>بحث</h1>
+      <div class="form"><input id="f-query" class="focusable" type="text" placeholder="اكتب اسم الفيلم أو القناة"></div>
+      <div id="search-results" class="items"></div></section>
+    <section id="sheet" class="hidden"><div id="sheet-back"></div>
+      <div id="sheet-card"><div id="sheet-art"></div>
+        <div id="sheet-body"><h2 id="sheet-title"></h2><div id="sheet-meta"></div><p id="sheet-plot"></p>
+          <div class="actions"><button id="sheet-play" class="btn primary focusable">تشغيل</button>
+            <button id="sheet-close" class="btn focusable">رجوع</button></div></div></div></section>
+    <section id="player" class="hidden"><video id="video" playsinline></video>
+      <div id="player-bar"><div id="player-title"></div><div id="player-msg"></div>
+        <div class="actions"><button id="player-close" class="btn focusable">رجوع</button></div></div></section>
+    <div id="toast" class="hidden"></div>
+  </main>
+</div>
+<script>
+/* A fixture harness, not a product screen: it answers the Xtream calls the app would send so the
+   layout can be photographed at 1920x1080 without a provider line. Clearly labelled as such. */
+(function () {
+  function poster(title, year, c1, c2) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+      '<rect width="400" height="600" fill="url(#g)"/>' +
+      '<text x="200" y="300" font-family="sans-serif" font-size="40" fill="#fff" text-anchor="middle">' + title + '</text>' +
+      '<text x="200" y="350" font-family="sans-serif" font-size="26" fill="#E3CFA8" text-anchor="middle">' + year + '</text></svg>';
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+  var cats = [
+    { category_id: '10', category_name: 'Action' },
+    { category_id: '11', category_name: 'Comedy' },
+    { category_id: '12', category_name: 'Drama' },
+    { category_id: '13', category_name: 'Horror' },
+    { category_id: '14', category_name: 'Kids' },
+    { category_id: '15', category_name: 'Documentary' }
+  ];
+  var films = [];
+  var names = [['Desert Run', 'Action', '10'], ['The Last Convoy', 'Action', '10'], ['Steel Horizon', 'Action', '10'],
+    ['Cairo Nights', 'Comedy', '11'], ['Two Left Feet', 'Comedy', '11'], ['Family Weekend', 'Comedy', '11'],
+    ['Nile Street', 'Drama', '12'], ['The Workshop', 'Drama', '12'], ['Long Night', 'Horror', '13'],
+    ['Paper Boats', 'Kids', '14'], ['Salt Road', 'Documentary', '15'], ['Blue Hour', 'Drama', '12']];
+  names.forEach(function (n, i) {
+    films.push({
+      num: String(i + 1), name: n[0], stream_type: 'movie', stream_id: 2000 + i,
+      stream_icon: poster(n[0], 2018 + (i % 6), i % 2 ? '#2B1B3A' : '#1B2A4A', i % 2 ? '#3B82F6' : '#6D5EFC'),
+      rating: '7.' + (i % 9), added: '1700000000', category_id: n[2], container_extension: 'mp4'
+    });
+  });
+  var live = [];
+  for (var i = 0; i < 24; i++) {
+    live.push({ num: String(100 + i), name: 'قناة ' + (i + 1) + ' HD', stream_type: 'live', stream_id: 1000 + i,
+      stream_icon: poster('TV ' + (i + 1), '', '#101827', '#1E40AF'), category_id: String(10 + (i % 6)) });
+  }
+  window.fetch = function (url) {
+    var action = (/action=([a-z_]+)/.exec(url) || [])[1] || '';
+    var cat = (/category_id=([^&]+)/.exec(url) || [])[1] || '';
+    var body;
+    if (action === 'get_vod_categories') body = cats;
+    else if (action === 'get_vod_streams') body = cat ? films.filter(function (f) { return f.category_id === cat; }) : films;
+    else if (action === 'get_live_categories') body = cats;
+    else if (action === 'get_live_streams') body = cat ? live.filter(function (f) { return f.category_id === cat; }) : live;
+    else if (action === 'get_series_categories') body = [{ category_id: '20', category_name: 'Drama' }];
+    else if (action === 'get_series') body = [];
+    else if (action === '') body = { user_info: { auth: 1 }, server_info: {} };
+    else body = {};
+    return Promise.resolve({ ok: true, status: 200, text: function () { return Promise.resolve(JSON.stringify(body)); },
+      json: function () { return Promise.resolve(body); } });
+  };
+  localStorage.setItem('kasb.servers.v1', JSON.stringify([{ id: 'demo', name: 'سيرفر تجريبي', base: 'demo://line',
+    user: 'demo', pass: 'demo', kind: 'xtream' }]));
+})();
+</script>
+<script src="app.js"></script>
+<script>
+  // land on the folders screen so the frame shows the real layout, not the empty entry form
+  setTimeout(function () { if (window.S && S.servers.length) { openServer('demo'); } }, 60);
+</script>
+</body>
+</html>
