@@ -102,8 +102,16 @@ function move(dir) {
 }
 
 /* ---------- servers ---------- */
+var STORE_LAST = 'xtream.place.v1';
 function loadServers() {
   try { S.servers = JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { S.servers = []; }
+}
+/* Where he was: the line, the tab, and the folder. Kept on the TV only. */
+function savePlace(p) {
+  try { localStorage.setItem(STORE_LAST, JSON.stringify(p)); } catch (e) {}
+}
+function loadPlace() {
+  try { return JSON.parse(localStorage.getItem(STORE_LAST) || 'null'); } catch (e) { return null; }
 }
 function saveServers() {
   try { localStorage.setItem(STORE, JSON.stringify(S.servers)); } catch (e) {}
@@ -234,18 +242,19 @@ function renderServers() {
   firstFocus();
 }
 
-function openServer(id) {
+function openServer(id, tab) {
   S.server = serverById(id);
   if (!S.server) return;
   $('where').textContent = S.server.name || 'السيرفر';
   var tabs = $('tabs');
   if (tabs) tabs.style.visibility = 'visible';
-  openTab('live');
+  openTab(tab || 'live');
 }
 
 /* ---------- folders ---------- */
-function openTab(tab) {
+function openTab(tab, onReady) {
   S.tab = tab;
+  if (S.server) savePlace({ serverId: S.server.id, tab: tab });
   S.folder = null;
   S.items = [];
   S.cats = [];
@@ -268,6 +277,7 @@ function openTab(tab) {
     S.counts = r.counts;
     S.art = r.art;
     renderFolders();
+    if (onReady) onReady();
   }).catch(function (e) {
     toast('مش عارف أجيب الأقسام: ' + netHint(e), 5000);
   });
@@ -336,6 +346,7 @@ function renderFolders() {
 
 function openFolder(cat) {
   S.folder = cat;
+  if (S.server) savePlace({ serverId: S.server.id, tab: S.tab, catId: cat.id, catName: cat.name });
   $('grid-title').textContent = cat.name;
   show('screen-grid');
   S.stack = ['screen-servers', 'screen-folders', 'screen-grid'];
@@ -701,5 +712,54 @@ document.addEventListener('click', function (e) {
   bar.insertBefore(wrap, $('clock'));
 })();
 
+/* The TV browser forgets things, so nothing is typed twice: the line, the
+   credentials and the last folder all live in localStorage on the TV itself. */
+function prefillForm(srv, note) {
+  if (srv) {
+    $('f-name').value = srv.name || 'السيرفر';
+    $('f-host').value = srv.base || '';
+    $('f-user').value = srv.user || '';
+    $('f-pass').value = srv.pass || '';
+  }
+  show('screen-add');
+  S.stack = ['screen-add'];
+  $('add-msg').textContent = note || '';
+  setFocus($('f-host'));
+}
+
+function resumeLast() {
+  var last = loadPlace();
+  var srv = (last && serverById(last.serverId)) || S.servers[S.servers.length - 1];
+  if (!srv) { renderServers(); return; }
+  if (srv.kind === 'm3u') {
+    openServer(srv.id, (last && last.tab) || 'live');
+    return;
+  }
+  var probe = fetch(via(srv.base + '/player_api.php?username=' + encodeURIComponent(srv.user) + '&password=' + encodeURIComponent(srv.pass)))
+    .then(function (r) {
+      if (r.status === 404) return false;
+      if (!r.ok) return false;
+      return r.json();
+    })
+    .then(function (d) { return !!(d && d.user_info && String(d.user_info.auth) === '1'); })
+    .catch(function () { return false; });
+
+  probe.then(function (ok) {
+    if (!ok) {
+      prefillForm(srv, 'بيانات السيرفر محتاجة تحديث. عدّلها واضغط حفظ.');
+      return;
+    }
+    var tab = (last && last.tab && last.tab !== 'search') ? last.tab : 'live';
+    openServer(srv.id, tab);
+    if (last && last.catId) {
+      openTab(tab, function () {
+        var cat = null;
+        for (var i = 0; i < S.cats.length; i++) if (String(S.cats[i].id) === String(last.catId)) cat = S.cats[i];
+        if (cat) openFolder(cat);
+      });
+    }
+  });
+}
+
 loadServers();
-if (S.servers.length) renderServers(); else { show('screen-add'); S.stack = ['screen-add']; firstFocus(); }
+if (S.servers.length) resumeLast(); else { show('screen-add'); S.stack = ['screen-add']; firstFocus(); }
