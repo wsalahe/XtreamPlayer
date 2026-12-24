@@ -9,7 +9,7 @@
 <body>
 <div id="app">
   <header id="bar">
-    <div id="brand">كسب</div>
+    <div id="brand">إكستريم بلاير</div>
     <div id="where"></div>
     <div id="clock"></div>
   </header>
@@ -106,6 +106,7 @@
   }, 2500);
 })();
 </script>
+<script src="hls.min.js?v=5"></script>
 <script src="app.js?v=5"></script>
 <script>
   // land on the folders screen so the frame shows the real layout, not the empty entry form
@@ -117,6 +118,8 @@
     if (view === 'play') {
       // a public HLS test stream, so the player path is exercised for real rather than assumed
       setTimeout(function () {
+        var v = document.getElementById('video');
+        v.muted = true;  // a headless browser only autoplays muted; the television does not
         play({ name: 'اختبار التشغيل', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' });
       }, 400);
       return;

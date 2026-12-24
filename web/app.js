@@ -202,6 +202,8 @@ function renderServers() {
   show('screen-servers');
   S.stack = ['screen-servers'];
   $('where').textContent = '';
+  var tabs = $('tabs');
+  if (tabs) tabs.style.visibility = S.server ? 'visible' : 'hidden';
   firstFocus();
 }
 
@@ -209,6 +211,8 @@ function openServer(id) {
   S.server = serverById(id);
   if (!S.server) return;
   $('where').textContent = S.server.name || 'السيرفر';
+  var tabs = $('tabs');
+  if (tabs) tabs.style.visibility = 'visible';
   openTab('live');
 }
 
@@ -299,6 +303,7 @@ function renderFolders() {
     card.dataset.folder = c.id;
     grid.appendChild(card);
   });
+  grid.className = 'folders' + (S.cats.length <= 8 ? ' few' : '');
   if (!document.querySelector('.focused')) firstFocus();
 }
 
@@ -583,6 +588,7 @@ document.addEventListener('click', function (e) {
   var bar = $('bar');
   var wrap = el('div');
   wrap.id = 'tabs';
+  wrap.style.visibility = 'hidden';
   wrap.style.display = 'flex';
   wrap.style.gap = '14px';
   [['live', 'قنوات'], ['movies', 'أفلام'], ['series', 'مسلسلات'], ['search', 'بحث']].forEach(function (p) {
