@@ -53,7 +53,7 @@ input:focus{border-color:var(--amber)}
 .row.focused{background:var(--card2);border-color:var(--amber)}
 
 /* folders: fewer and larger on a small panel, more on a 4K one */
-.folders{display:grid;align-items:start;gap:2.2rem;overflow-y:auto;padding-bottom:2rem;
+.folders{display:grid;align-items:start;align-content:start;gap:2.2rem;overflow-y:auto;padding-bottom:2rem;
   grid-template-columns:repeat(auto-fill,minmax(clamp(260px,20rem,460px),1fr))}
 #tabs{visibility:hidden}
 .screen>.folders,.screen>.items{flex:1 1 auto;min-height:0}
@@ -69,7 +69,7 @@ input:focus{border-color:var(--amber)}
 .folder.focused{border-color:var(--amber);transform:translateY(-.2rem)}
 
 /* items: same rule */
-.items{display:grid;gap:2rem;overflow-y:auto;padding-bottom:2.4rem;
+.items{display:grid;align-content:start;gap:2rem;overflow-y:auto;padding-bottom:2.4rem;
   grid-template-columns:repeat(auto-fill,minmax(clamp(200px,14rem,340px),1fr))}
 .item{border-radius:1.6rem;background:var(--card);border:.2rem solid transparent;overflow:hidden}
 .item .art{aspect-ratio:2/3;background:linear-gradient(180deg,var(--card2),var(--card));position:relative}
