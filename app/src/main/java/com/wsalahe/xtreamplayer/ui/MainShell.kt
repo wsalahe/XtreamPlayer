@@ -137,11 +137,11 @@ private fun BottomBar(tab: ShellTab, onTab: (ShellTab) -> Unit) {
                     .fillMaxWidth()
                     .height(64.dp)
                     .shadow(
-                        22.dp,
+                        10.dp,
                         RoundedCornerShape(28.dp),
                         clip = false,
-                        ambientColor = Color(0x88000000),
-                        spotColor = Color(0xAA000000)
+                        ambientColor = Color(0x66000000),
+                        spotColor = Color(0x88000000)
                     )
                     .clip(RoundedCornerShape(28.dp))
                     .background(
@@ -187,15 +187,6 @@ private fun BottomBar(tab: ShellTab, onTab: (ShellTab) -> Unit) {
                                     )
                                 )
                                 .border(1.dp, Kasb.Amber.copy(alpha = 0.42f), RoundedCornerShape(22.dp))
-                        )
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.radialGradient(
-                                        listOf(Kasb.Amber.copy(alpha = 0.16f), Color.Transparent)
-                                    )
-                                )
                         )
                     }
                     Row(Modifier.fillMaxSize()) {

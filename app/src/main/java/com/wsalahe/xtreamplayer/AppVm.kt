@@ -218,9 +218,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
                 loading = false
                 // the folder cards carry a count each; this is one pass over the list we already
                 // fetch, and it is kept on disk so the next visit is instant
-                if (categoryCounts.isEmpty()) {
-                    runCatching { Repo.categoryCounts(server, tab) }.getOrNull()?.let {
-                        if (myToken == loadToken) categoryCounts = it
+                if (folder == null && categoryCounts.isEmpty()) {
+                    runCatching { Repo.stats(server, tab) }.getOrNull()?.let { (_, per) ->
+                        if (myToken == loadToken && per.isNotEmpty()) categoryCounts = per
                     }
                 }
             } catch (e: Exception) {
@@ -334,8 +334,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (stored.isNotEmpty()) counts = counts + stored
         viewModelScope.launch {
             for (t in listOf(Tab.LIVE, Tab.MOVIES, Tab.SERIES)) {
-                runCatching { Repo.count(server, t) }.getOrNull()?.let { n ->
+                runCatching { Repo.stats(server, t) }.getOrNull()?.let { (n, per) ->
                     if (n > 0) counts = counts + (t to n)
+                    if (t == tab && per.isNotEmpty()) categoryCounts = per
                 }
             }
         }

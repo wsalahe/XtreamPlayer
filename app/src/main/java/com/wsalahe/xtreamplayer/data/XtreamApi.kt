@@ -135,7 +135,7 @@ class XtreamApi(private val server: Server) {
      * How many entries each category holds, from one pass over the same list the app already
      * downloads for counts. Nothing is retained except the numbers.
      */
-    fun categoryCounts(tab: Tab): Map<String, Int> {
+    fun stats(tab: Tab): Pair<Int, Map<String, Int>> {
         val action = when (tab) {
             Tab.LIVE -> "get_live_streams"
             Tab.MOVIES -> "get_vod_streams"
@@ -143,6 +143,13 @@ class XtreamApi(private val server: Server) {
         }
         val body = Http.get(apiUrl(action), 60000)
         val out = HashMap<String, Int>(1024)
+        val idKey = if (tab == Tab.SERIES) "\"series_id\"" else "\"stream_id\""
+        var total = 0
+        var t = body.indexOf(idKey)
+        while (t >= 0) {
+            total++
+            t = body.indexOf(idKey, t + idKey.length)
+        }
         var i = body.indexOf("\"category_id\"")
         while (i >= 0) {
             var j = i + 13
@@ -155,7 +162,7 @@ class XtreamApi(private val server: Server) {
             }
             i = body.indexOf("\"category_id\"", i + 13)
         }
-        return out
+        return total to out
     }
 
     fun itemsLite(tab: Tab): List<MediaItem> {

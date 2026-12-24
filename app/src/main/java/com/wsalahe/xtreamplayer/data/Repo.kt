@@ -160,8 +160,13 @@ object Repo {
             }.getOrNull()
         }
 
-    suspend fun categoryCounts(server: Server, tab: Tab): Map<String, Int> = withContext(Dispatchers.IO) {
-        peekCategoryCounts(server, tab)?.takeIf { it.isNotEmpty() }?.let { return@withContext it }
+    /** Total entries and per-folder counts from a single pass, kept on disk for six hours. */
+    suspend fun stats(server: Server, tab: Tab): Pair<Int, Map<String, Int>> = withContext(Dispatchers.IO) {
+        val cachedMap = peekCategoryCounts(server, tab)
+        val cachedTotal = DiskCache.get(countKey(server, tab), FRESH_MS)?.toIntOrNull()
+        if (cachedMap != null && cachedMap.isNotEmpty() && cachedTotal != null && cachedTotal > 0) {
+            return@withContext cachedTotal to cachedMap
+        }
         if (server.kind == ServerKind.M3U) {
             val all = playlist(server)
             val m = HashMap<String, Int>()
@@ -169,15 +174,16 @@ object Repo {
                 val k = i.categoryId ?: continue
                 m[k] = (m[k] ?: 0) + 1
             }
-            return@withContext m
+            return@withContext all.size to m
         }
-        val m = XtreamApi(server).categoryCounts(tab)
+        val (total, m) = XtreamApi(server).stats(tab)
         if (m.isNotEmpty()) {
             val o = org.json.JSONObject()
             for ((k, v) in m) o.put(k, v)
             DiskCache.put(countsKey(server, tab), o.toString())
         }
-        m
+        if (total > 0) DiskCache.put(countKey(server, tab), total.toString())
+        total to m
     }
 
     suspend fun count(server: Server, tab: Tab): Int = withContext(Dispatchers.IO) {
