@@ -4,7 +4,8 @@
  */
 'use strict';
 
-var STORE = 'kasb.servers.v1';
+var STORE = 'xtream.servers.v1';
+var STORE_OLD = 'kasb.servers.v1'; /* a line saved under the old name is carried over, not lost */
 var S = {
   servers: [],
   server: null,
@@ -105,6 +106,12 @@ function move(dir) {
 var STORE_LAST = 'xtream.place.v1';
 function loadServers() {
   try { S.servers = JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { S.servers = []; }
+  if (!S.servers.length) {
+    try {
+      var old = JSON.parse(localStorage.getItem(STORE_OLD) || '[]');
+      if (old && old.length) { S.servers = old; saveServers(); }
+    } catch (e) {}
+  }
 }
 /* Where he was: the line, the tab, and the folder. Kept on the TV only. */
 function savePlace(p) {
