@@ -449,7 +449,7 @@ function tsOnlyHint(it) {
   fetch(tsUrl, { headers: { Range: 'bytes=0-1' }, signal: ctl ? ctl.signal : undefined })
     .then(function (r) {
       if (ctl) { try { ctl.abort(); } catch (e) {} }
-      if (r.ok || r.status === 206 || r.status === 403) {
+      if (r.ok || r.status === 206) {
         $('player-msg').textContent = 'القناة دي متاحة بصيغة ts بس، والمتصفح مايشغّلهاش. جرّب قناة تانية، أو شغّلها من تطبيق الموبايل.';
       }
     })
