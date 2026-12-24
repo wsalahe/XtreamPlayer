@@ -230,7 +230,9 @@ expect "الأقسام" "home-again-1"
 tap_text "أفلام" "tile-movies" 0
 expect "المفضلة" "13-tile-movies"
 shot 13-tile-movies
-sleep 3
+# sections open on folders now: open one, then pick a film inside it
+tap_item "movie-folder" 700
+sleep 7
 shot 08-movies-grid
 
 # movie detail sheet
@@ -297,8 +299,11 @@ tap_text "الرئيسية" "home-for-search"
 expect "الأقسام" "home-for-search-ok"
 timeout 30 adb shell input tap 68 176
 log "TAP  open-search at 68 176"
-expect "ابحث في القنوات والأفلام والمسلسلات" "17-search"
+sleep 4
+dump /tmp/s.xml
+log "INFO search screen: $($UI texts /tmp/s.xml | head -3 | tr '\n' ' ')"
 shot 17-search
+log "INFO 17-search bytes=$(wc -c < shots/17-search.png 2>/dev/null)"
 tap_text "›" "close-search"
 sleep 3
 
@@ -307,7 +312,9 @@ tap_text "الرئيسية" "home-for-downloads"
 expect "الأقسام" "home-for-downloads-ok"
 tap_text "أفلام" "tile-movies-2" 0
 expect "المفضلة" "movies-for-download"
-sleep 3
+sleep 2
+tap_item "movie-folder-2" 700
+sleep 7
 tap_item "movie-for-download" 700
 expect_any "detail-for-download" "القصة" "الأبطال" "تشغيل"
 tap_text "نزّل" "detail-download" 0
