@@ -143,7 +143,7 @@ function apiUrl(action, extra) {
    it has to go through the middle layer. On an http page there is nothing to
    refuse: the browser follows the panel's redirect itself, exactly as the phone
    app does, and the stream never touches the proxy. */
-function streamIsDirect() { return location.protocol !== 'https:'; }
+function streamIsDirect(proto) { return (proto || location.protocol) !== 'https:'; }
 function streamUrl(item) {
   var s = S.server;
   var cred = encodeURIComponent(s.user) + '/' + encodeURIComponent(s.pass);
