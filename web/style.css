@@ -72,8 +72,10 @@ input:focus{border-color:var(--amber)}
 /* items: same rule */
 .items{display:grid;align-content:start;gap:2rem;overflow-y:auto;padding-bottom:2.4rem;
   grid-template-columns:repeat(auto-fill,minmax(clamp(200px,14rem,340px),1fr))}
-.item{border-radius:1.6rem;background:var(--card);border:.2rem solid transparent;overflow:hidden}
-.item .art{aspect-ratio:2/3;background:linear-gradient(180deg,var(--card2),var(--card));position:relative}
+/* overflow:hidden on a grid item zeroes its row contribution in the TV's Chromium,
+   so a catalogue of 652 films collapsed to 4px rows. The artwork clips itself instead. */
+.item{border-radius:1.6rem;background:var(--card);border:.2rem solid transparent}
+.item .art{aspect-ratio:2/3;background:linear-gradient(180deg,var(--card2),var(--card));position:relative;overflow:hidden;border-radius:1.5rem 1.5rem 0 0}
 .item .art img{width:100%;height:100%;object-fit:cover;display:block}
 .item .cap{padding:1rem 1.2rem}
 .item .cap b{display:block;font-size:2.3rem;font-weight:700;line-height:1.25;max-height:2.6em;overflow:hidden}
