@@ -323,6 +323,12 @@ sleep 12
 shot 07-relaunch
 expect "الأقسام" "07-relaunch"
 
+# ---- cache proof: after a restart the films grid must paint from disk before the line answers
+tap_text "أفلام" "cached-movies" 0
+sleep 1
+shot 18-movies-cached
+log "SHOT 18-movies-cached (one second after tapping films, before any network answer)"
+
 
 # ---------------------------------------------------------------- deterministic pass for the screens above can miss
 settle_home() {

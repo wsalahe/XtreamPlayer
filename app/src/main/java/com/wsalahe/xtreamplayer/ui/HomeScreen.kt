@@ -175,7 +175,7 @@ fun HomeScreen(
                     maxLines = 1
                 )
                 Spacer(Modifier.width(3.dp))
-                Text("‹", style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.meta, color = Kasb.Mut)
+                ChevronBack(Kasb.Mut, 7.dp, 1.4.dp)
             }
             Spacer(Modifier.width(8.dp))
             Box(
@@ -266,7 +266,7 @@ fun HomeScreen(
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Text("‹", style = MaterialTheme.typography.titleLarge, color = Kasb.Mut)
+                ChevronBack(Kasb.Mut, 9.dp)
             }
         }
 
@@ -392,7 +392,7 @@ private fun SectionHead(title: String, onSeeAll: () -> Unit) {
         ) {
             Text(stringResource(R.string.see_all), style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.meta, color = Kasb.Mut)
             Spacer(Modifier.width(3.dp))
-            Text("‹", style = MaterialTheme.typography.labelSmall, fontSize = Kasb.Type.body, color = Kasb.Mut)
+            ChevronBack(Kasb.Mut, 7.dp, 1.4.dp)
         }
     }
 }
@@ -425,7 +425,7 @@ private fun CategoryTile(
                 SectionGlyph(glyph, accent, Modifier.size(22.dp))
             }
             Spacer(Modifier.weight(1f))
-            Text("‹", style = MaterialTheme.typography.titleLarge, color = Kasb.Mut.copy(alpha = 0.7f), fontSize = Kasb.Type.section)
+            ChevronBack(Kasb.Mut.copy(alpha = 0.7f), 9.dp)
         }
         Spacer(Modifier.weight(1f))
         Text(

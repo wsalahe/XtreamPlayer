@@ -466,6 +466,21 @@ object CardShape {
 
 enum class Glyph { LIVE, MOVIES, SERIES, FAV, SERVERS, SETTINGS, MOST, SEARCH }
 
+/** Back chevron drawn as a path: "‹" as text is mirrored by the bidi algorithm inside Arabic. */
+@Composable
+fun ChevronBack(color: Color = Kasb.Mut, size: Dp = 8.dp, stroke: Dp = 1.6.dp) {
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val path = Path().apply {
+            moveTo(w * 0.72f, h * 0.08f)
+            lineTo(w * 0.26f, h * 0.5f)
+            lineTo(w * 0.72f, h * 0.92f)
+        }
+        drawPath(path, color, style = Stroke(width = stroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
 @Composable
 fun KasbCard(
     modifier: Modifier = Modifier,

@@ -144,9 +144,19 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun load() {
         val server = current ?: return
         val myToken = ++loadToken
-        loading = true
         error = null
-        items = emptyList()
+        // paint from disk first: the grid appears at once and the network only corrects it
+        val peekCats = Repo.peekCategories(server, tab)
+        if (peekCats != null) categories = peekCats
+        val peekCat = selectedCategory ?: if (tab == Tab.LIVE) null else peekCats?.firstOrNull()?.id
+        val peek = Repo.peekItems(server, tab, peekCat)
+        if (peek != null) {
+            items = peek
+            loading = false
+        } else {
+            items = emptyList()
+            loading = true
+        }
         viewModelScope.launch {
             try {
                 val cats = Repo.categories(server, tab)
@@ -274,6 +284,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         val server = current ?: return
         if (countsLoaded) return
         countsLoaded = true
+        val stored = HashMap<Tab, Int>()
+        for (t in listOf(Tab.LIVE, Tab.MOVIES, Tab.SERIES)) {
+            Repo.peekCount(server, t)?.let { if (it > 0) stored[t] = it }
+        }
+        if (stored.isNotEmpty()) counts = counts + stored
         viewModelScope.launch {
             for (t in listOf(Tab.LIVE, Tab.MOVIES, Tab.SERIES)) {
                 runCatching { Repo.count(server, t) }.getOrNull()?.let { n ->

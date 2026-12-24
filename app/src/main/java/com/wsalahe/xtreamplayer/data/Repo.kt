@@ -11,6 +11,7 @@ object Repo {
     private val indexCache = HashMap<String, List<MediaItem>>()
 
     fun clear() {
+        DiskCache.trim()
         catCache.clear()
         itemCache.clear()
         m3uCache.clear()
@@ -26,9 +27,81 @@ object Repo {
         list
     }
 
+    private fun catKey(server: Server, tab: Tab) = "cat|${server.id}|$tab"
+    private fun itemKey(server: Server, tab: Tab, categoryId: String?) = "it|${server.id}|$tab|${categoryId ?: ""}"
+    private fun countKey(server: Server, tab: Tab) = "n|${server.id}|$tab"
+
+    private const val FRESH_MS = 6L * 60 * 60 * 1000
+
+    private fun encodeCategories(list: List<Category>): String {
+        val arr = org.json.JSONArray()
+        for (c in list) arr.put(org.json.JSONArray().put(c.id).put(c.name))
+        return arr.toString()
+    }
+
+    private fun decodeCategories(raw: String): List<Category> {
+        val arr = org.json.JSONArray(raw)
+        val out = ArrayList<Category>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONArray(i) ?: continue
+            out.add(Category(o.optString(0), o.optString(1)))
+        }
+        return out
+    }
+
+    private fun encodeItems(list: List<MediaItem>): String {
+        val arr = org.json.JSONArray()
+        for (i in list) {
+            arr.put(
+                org.json.JSONArray()
+                    .put(i.id).put(i.name).put(i.icon ?: "").put(i.categoryId ?: "")
+                    .put(i.num).put(i.ext ?: "")
+            )
+        }
+        return arr.toString()
+    }
+
+    private fun decodeItems(raw: String, tab: Tab): List<MediaItem> {
+        val arr = org.json.JSONArray(raw)
+        val out = ArrayList<MediaItem>(arr.length())
+        for (k in 0 until arr.length()) {
+            val o = arr.optJSONArray(k) ?: continue
+            val id = o.optString(0)
+            if (id.isEmpty()) continue
+            out.add(
+                MediaItem(
+                    id = id,
+                    name = o.optString(1),
+                    icon = o.optString(2).ifEmpty { null },
+                    categoryId = o.optString(3).ifEmpty { null },
+                    num = o.optInt(4),
+                    ext = o.optString(5).ifEmpty { null },
+                    tab = tab
+                )
+            )
+        }
+        return out
+    }
+
+    /** What is on disk right now, however old: used to paint the screen before the network answers. */
+    fun peekCategories(server: Server, tab: Tab): List<Category>? =
+        DiskCache.get(catKey(server, tab))?.let { runCatching { decodeCategories(it) }.getOrNull() }
+
+    fun peekItems(server: Server, tab: Tab, categoryId: String?): List<MediaItem>? =
+        DiskCache.get(itemKey(server, tab, categoryId))?.let { runCatching { decodeItems(it, tab) }.getOrNull() }
+
+    fun peekCount(server: Server, tab: Tab): Int? =
+        DiskCache.get(countKey(server, tab))?.toIntOrNull()
+
     suspend fun categories(server: Server, tab: Tab): List<Category> = withContext(Dispatchers.IO) {
         val key = "${server.id}|$tab"
         catCache[key]?.let { return@withContext it }
+        DiskCache.get(catKey(server, tab), FRESH_MS)?.let { raw ->
+            runCatching { decodeCategories(raw) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let {
+                catCache[key] = it
+                return@withContext it
+            }
+        }
         val list = if (server.kind == ServerKind.M3U) {
             playlist(server).mapNotNull { it.categoryId }.distinct().sorted()
                 .mapIndexed { i, name -> Category("g$i", name) }
@@ -36,12 +109,19 @@ object Repo {
             XtreamApi(server).categories(tab)
         }
         catCache[key] = list
+        if (list.isNotEmpty()) DiskCache.put(catKey(server, tab), encodeCategories(list))
         list
     }
 
     suspend fun items(server: Server, tab: Tab, categoryId: String?): List<MediaItem> = withContext(Dispatchers.IO) {
         val key = "${server.id}|$tab|${categoryId ?: ""}"
         itemCache[key]?.let { return@withContext it }
+        DiskCache.get(itemKey(server, tab, categoryId), FRESH_MS)?.let { raw ->
+            runCatching { decodeItems(raw, tab) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let {
+                itemCache[key] = it
+                return@withContext it
+            }
+        }
         val list = if (server.kind == ServerKind.M3U) {
             val all = playlist(server)
             if (categoryId.isNullOrEmpty()) {
@@ -54,6 +134,7 @@ object Repo {
             XtreamApi(server).items(tab, categoryId)
         }
         itemCache[key] = list
+        if (list.isNotEmpty()) DiskCache.put(itemKey(server, tab, categoryId), encodeItems(list))
         list
     }
 
@@ -68,8 +149,12 @@ object Repo {
     }
 
     suspend fun count(server: Server, tab: Tab): Int = withContext(Dispatchers.IO) {
-        if (server.kind == ServerKind.M3U) playlist(server).count { it.tab == tab }
+        val cached = DiskCache.get(countKey(server, tab), FRESH_MS)?.toIntOrNull()
+        if (cached != null && cached > 0) return@withContext cached
+        val n = if (server.kind == ServerKind.M3U) playlist(server).count { it.tab == tab }
         else XtreamApi(server).countItems(tab)
+        if (n > 0) DiskCache.put(countKey(server, tab), n.toString())
+        n
     }
 
     suspend fun seriesDetail(server: Server, seriesId: String): SeriesDetail = withContext(Dispatchers.IO) {
