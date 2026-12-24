@@ -39,6 +39,44 @@ object Http {
         }
     }
 
+    /**
+     * Reads a response in windows instead of one giant string. The catalogues on a real line are
+     * 16 MB; holding that as a String costs ~80 MB with the read buffer and can push a phone (or a
+     * test emulator) into an allocation storm just to count entries.
+     */
+    fun scan(url: String, timeoutMs: Int = 60000, onWindow: (String) -> Unit) {
+        synchronized(gate) {
+            val conn = URL(url).openConnection() as HttpURLConnection
+            conn.connectTimeout = timeoutMs
+            conn.readTimeout = timeoutMs
+            conn.instanceFollowRedirects = true
+            conn.requestMethod = "GET"
+            conn.setRequestProperty("User-Agent", userAgent)
+            conn.setRequestProperty("Accept", "*/*")
+            conn.setRequestProperty("Connection", "close")
+            try {
+                if (conn.responseCode !in 200..299) throw IOException("HTTP " + conn.responseCode)
+                val reader = conn.inputStream.bufferedReader(Charsets.UTF_8)
+                val buf = CharArray(128 * 1024)
+                val carry = StringBuilder()
+                val keep = 160
+                while (true) {
+                    val n = reader.read(buf)
+                    if (n <= 0) break
+                    carry.append(buf, 0, n)
+                    if (carry.length > keep * 2) {
+                        val cut = carry.length - keep
+                        onWindow(carry.substring(0, cut))
+                        carry.delete(0, cut)
+                    }
+                }
+                if (carry.isNotEmpty()) onWindow(carry.toString())
+            } finally {
+                conn.disconnect()
+            }
+        }
+    }
+
     private fun getOnce(url: String, timeoutMs: Int): String {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = timeoutMs

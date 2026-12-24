@@ -114,22 +114,7 @@ class XtreamApi(private val server: Server) {
      * org.json builds half a million strings at once and kills the app on a phone, so a light scan
      * reads the fields we need straight out of the text and never materialises the object graph.
      */
-    fun countItems(tab: Tab): Int {
-        val action = when (tab) {
-            Tab.LIVE -> "get_live_streams"
-            Tab.MOVIES -> "get_vod_streams"
-            Tab.SERIES -> "get_series"
-        }
-        val body = Http.get(apiUrl(action), 60000)
-        val key = if (tab == Tab.SERIES) "\"series_id\"" else "\"stream_id\""
-        var n = 0
-        var i = body.indexOf(key)
-        while (i >= 0) {
-            n++
-            i = body.indexOf(key, i + key.length)
-        }
-        return n
-    }
+    fun countItems(tab: Tab): Int = stats(tab).first
 
     /**
      * How many entries each category holds, from one pass over the same list the app already
@@ -141,26 +126,27 @@ class XtreamApi(private val server: Server) {
             Tab.MOVIES -> "get_vod_streams"
             Tab.SERIES -> "get_series"
         }
-        val body = Http.get(apiUrl(action), 60000)
         val out = HashMap<String, Int>(1024)
         val idKey = if (tab == Tab.SERIES) "\"series_id\"" else "\"stream_id\""
         var total = 0
-        var t = body.indexOf(idKey)
-        while (t >= 0) {
-            total++
-            t = body.indexOf(idKey, t + idKey.length)
-        }
-        var i = body.indexOf("\"category_id\"")
-        while (i >= 0) {
-            var j = i + 13
-            while (j < body.length && (body[j] == ':' || body[j].isWhitespace() || body[j] == '"')) j++
-            val start = j
-            while (j < body.length && body[j] != '"' && body[j] != ',' && body[j] != '}') j++
-            if (j > start) {
-                val id = body.substring(start, j).trim()
-                if (id.isNotEmpty()) out[id] = (out[id] ?: 0) + 1
+        Http.scan(apiUrl(action), 60000) { win ->
+            var t = win.indexOf(idKey)
+            while (t >= 0) {
+                total++
+                t = win.indexOf(idKey, t + idKey.length)
             }
-            i = body.indexOf("\"category_id\"", i + 13)
+            var i = win.indexOf("\"category_id\"")
+            while (i >= 0) {
+                var j = i + 13
+                while (j < win.length && (win[j] == ':' || win[j].isWhitespace() || win[j] == '"')) j++
+                val start = j
+                while (j < win.length && win[j] != '"' && win[j] != ',' && win[j] != '}') j++
+                if (j > start) {
+                    val id = win.substring(start, j).trim()
+                    if (id.isNotEmpty()) out[id] = (out[id] ?: 0) + 1
+                }
+                i = win.indexOf("\"category_id\"", i + 13)
+            }
         }
         return total to out
     }
