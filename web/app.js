@@ -137,7 +137,7 @@ function catsAction(tab) {
 
 /* counts without building the object graph: the same scan the phone app uses */
 function countFromText(text) {
-  var counts = {}, total = 0, i = 0, key = '"category_id"';
+  var counts = {}, art = {}, total = 0, i = 0, key = '"category_id"';
   while ((i = text.indexOf(key, i)) >= 0) {
     var j = i + key.length;
     while (j < text.length && (text[j] === ':' || text[j] === ' ' || text[j] === '"')) j++;
@@ -145,11 +145,33 @@ function countFromText(text) {
     while (j < text.length && text[j] !== '"' && text[j] !== ',' && text[j] !== '}') j++;
     if (j > st) {
       var id = text.substring(st, j).trim();
-      if (id) { counts[id] = (counts[id] || 0) + 1; total++; }
+      if (id) {
+        counts[id] = (counts[id] || 0) + 1; total++;
+        // the folder card shows the poster of its first entry: stream_icon (or cover on a
+        // series) is written just before category_id inside the same object
+        if (!art[id]) { var a = artBefore(text, i); if (a) art[id] = a; }
+      }
     }
     i = j;
   }
-  return { counts: counts, total: total };
+  return { counts: counts, art: art, total: total };
+}
+
+function artBefore(text, before) {
+  var from = Math.max(0, before - 4000);
+  var seg = text.substring(from, before);
+  var k = Math.max(seg.lastIndexOf('"stream_icon"'), seg.lastIndexOf('"cover"'));
+  if (k < 0) return '';
+  var j = seg.indexOf(':', k);
+  if (j < 0) return '';
+  j++;
+  while (j < seg.length && (seg[j] === ' ' || seg[j] === '\t')) j++;
+  if (seg[j] !== '"') return '';
+  j++;
+  var st = j;
+  while (j < seg.length && seg[j] !== '"') j++;
+  var v = seg.substring(st, j);
+  return v.indexOf('http') === 0 ? v : '';
 }
 
 function getText(url) {
@@ -213,6 +235,7 @@ function openTab(tab) {
   }).then(function (text) {
     var r = countFromText(text);
     S.counts = r.counts;
+    S.art = r.art;
     renderFolders();
   }).catch(function (e) {
     toast('مش عارف أجيب الأقسام: ' + e.message, 5000);
@@ -241,6 +264,11 @@ function foldersFromM3u() {
     }
     S.m3uItems = items;
     S.cats = Object.keys(cats).map(function (k) { return cats[k]; });
+    S.art = {};
+    S.cats.forEach(function (c) {
+      var first = items.filter(function (i) { return i.cat === c.id && i.icon; })[0];
+      if (first) S.art[c.id] = first.icon;
+    });
     S.counts = {};
     S.cats.forEach(function (c) { S.counts[c.id] = c.n; });
     renderFolders();
@@ -253,12 +281,14 @@ function renderFolders() {
   if (!S.cats.length) { grid.appendChild(el('div', 'row', 'مفيش أقسام')); return; }
   S.cats.forEach(function (c) {
     var card = el('div', 'folder focusable');
-    var art = el('img');
-    art.loading = 'lazy';
-    art.alt = '';
-    art.src = S.counts[c.id] != null && S.art && S.art[c.id] ? S.art[c.id] : '';
-    if (!art.src) art.style.display = 'none';
-    card.appendChild(art);
+    var poster = S.art && S.art[c.id];
+    if (poster) {
+      var art = el('img');
+      art.loading = 'lazy';
+      art.alt = '';
+      art.src = poster;
+      card.appendChild(art);
+    }
     card.appendChild(el('div', 'veil'));
     var txt = el('div', 'txt');
     txt.appendChild(el('div', 'name', c.name));
