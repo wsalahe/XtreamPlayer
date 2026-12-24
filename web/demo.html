@@ -114,6 +114,13 @@
     openServer('demo');
     var view = (/view=([a-z]+)/.exec(location.search) || [])[1] || '';
     if (!view) return;
+    if (view === 'play') {
+      // a public HLS test stream, so the player path is exercised for real rather than assumed
+      setTimeout(function () {
+        play({ name: 'اختبار التشغيل', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' });
+      }, 400);
+      return;
+    }
     if (view === 'sheet') {
       setTimeout(function () {
         openTab('movies');
