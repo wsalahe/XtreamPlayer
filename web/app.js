@@ -137,12 +137,21 @@ function apiUrl(action, extra) {
   if (extra) q += '&' + extra;
   return via(s.base + '/player_api.php?' + q);
 }
+/* Streams are the one thing a proxy handles badly: the panel answers with a
+   redirect to its own stream server, and that server is a different machine.
+   On an https page the browser would refuse the plain-http stream outright, so
+   it has to go through the middle layer. On an http page there is nothing to
+   refuse: the browser follows the panel's redirect itself, exactly as the phone
+   app does, and the stream never touches the proxy. */
+function streamIsDirect() { return location.protocol !== 'https:'; }
 function streamUrl(item) {
   var s = S.server;
   var cred = encodeURIComponent(s.user) + '/' + encodeURIComponent(s.pass);
-  if (item.tab === 'live') return via(s.base + '/live/' + cred + '/' + item.id + '.m3u8');
-  if (item.tab === 'movies') return via(s.base + '/movie/' + cred + '/' + item.id + '.' + (item.ext || 'mp4'));
-  return via(s.base + '/series/' + cred + '/' + item.id + '.' + (item.ext || 'mp4'));
+  var raw;
+  if (item.tab === 'live') raw = s.base + '/live/' + cred + '/' + item.id + '.m3u8';
+  else if (item.tab === 'movies') raw = s.base + '/movie/' + cred + '/' + item.id + '.' + (item.ext || 'mp4');
+  else raw = s.base + '/series/' + cred + '/' + item.id + '.' + (item.ext || 'mp4');
+  return streamIsDirect() ? raw : via(raw);
 }
 function actionFor(tab) {
   return tab === 'live' ? 'get_live_streams' : tab === 'movies' ? 'get_vod_streams' : 'get_series';
@@ -444,7 +453,8 @@ var hls = null;
 function tsOnlyHint(it) {
   if (!S.server || S.server.kind === 'm3u' || !it || !it.id) return;
   var cred = encodeURIComponent(S.server.user) + '/' + encodeURIComponent(S.server.pass);
-  var tsUrl = via(S.server.base + '/live/' + cred + '/' + it.id + '.ts');
+  var tsRaw = S.server.base + '/live/' + cred + '/' + it.id + '.ts';
+  var tsUrl = streamIsDirect() ? tsRaw : via(tsRaw);
   var ctl = window.AbortController ? new AbortController() : null;
   fetch(tsUrl, { headers: { Range: 'bytes=0-1' }, signal: ctl ? ctl.signal : undefined })
     .then(function (r) {
