@@ -541,7 +541,11 @@ function addServer() {
   }
   msg.textContent = 'بيتأكد من السيرفر…';
   fetch(via(s.base + '/player_api.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass)))
-    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (r.status === 404) throw new Error('السيرفر راضي 404 على العنوان ده. لو مكتوبش بورت بعد الاسم، جرّب :8080.');
+      if (!r.ok) throw new Error('السيرفر راضي ' + r.status);
+      return r.json();
+    })
     .then(function (d) {
       if (!d || !d.user_info || String(d.user_info.auth) !== '1') throw new Error('بيانات الدخول مش مظبوطة');
       S.servers.push(s); saveServers(); renderServers(); openServer(s.id);
