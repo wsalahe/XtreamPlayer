@@ -55,6 +55,8 @@ input:focus{border-color:var(--amber)}
 /* folders: fewer and larger on a small panel, more on a 4K one */
 .folders{display:grid;align-items:start;gap:2.2rem;overflow-y:auto;padding-bottom:2rem;
   grid-template-columns:repeat(auto-fill,minmax(clamp(260px,20rem,460px),1fr))}
+#tabs{visibility:hidden}
+.screen>.folders,.screen>.items{flex:1 1 auto;min-height:0}
 .folders.few{align-content:center}
 .folder{position:relative;aspect-ratio:3/2;min-height:15rem;border-radius:2.2rem;overflow:hidden;background:var(--card);
   border:.2rem solid var(--line);display:flex;align-items:flex-end}
