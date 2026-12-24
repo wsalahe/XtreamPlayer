@@ -115,6 +115,8 @@
     <string name="host_only_hint">my-provider.com</string>
     <string name="err_auth">الخط رفض بيانات الدخول. راجع اسم المستخدم وكلمة المرور.</string>
     <string name="err_busy">الخط مشغول باتصال تاني. اقفل المشغّل التاني وجرب تاني.</string>
+    <string name="no_plot">السيرفر مفيش عنده وصف للعنوان ده.</string>
+    <string name="more_from_folder">كمان من نفس القسم</string>
     <string name="plot">القصة</string>
     <string name="cast">الأبطال</string>
     <string name="director">الإخراج</string>

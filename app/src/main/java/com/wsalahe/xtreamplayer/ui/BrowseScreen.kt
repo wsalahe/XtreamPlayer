@@ -206,6 +206,8 @@ fun BrowseScreen(
         DetailOverlay(
             server = currentServer,
             item = opened,
+            suggestions = vm.visibleItems().filter { it.id != opened.id },
+            onOpenSuggestion = { detail = it },
             onClose = { detail = null },
             onPlay = { ep ->
                 detail = null

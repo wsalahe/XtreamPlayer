@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -62,7 +64,9 @@ fun DetailOverlay(
     server: Server,
     item: MediaItem,
     onClose: () -> Unit,
-    onPlay: (Episode?) -> Unit
+    onPlay: (Episode?) -> Unit,
+    suggestions: List<MediaItem> = emptyList(),
+    onOpenSuggestion: (MediaItem) -> Unit = {}
 ) {
     var vod by remember(item.id) { mutableStateOf<VodInfo?>(null) }
     var series by remember(item.id) { mutableStateOf<SeriesDetail?>(null) }
@@ -122,7 +126,8 @@ fun DetailOverlay(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .fillMaxSize()
+                .wrapContentHeight(Alignment.Bottom)
+                .heightIn(max = 760.dp)
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF14121F), Kasb.Ink)))
                 .border(
@@ -232,6 +237,14 @@ fun DetailOverlay(
                     Text(stringResource(R.string.plot), style = MaterialTheme.typography.titleLarge, fontSize = Kasb.Type.section)
                     Spacer(Modifier.height(8.dp))
                     Text(plot!!, style = MaterialTheme.typography.bodyMedium, fontSize = Kasb.Type.body, lineHeight = 22.sp)
+                } else if (item.tab != Tab.LIVE && !loading) {
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        stringResource(R.string.no_plot),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = Kasb.Type.meta,
+                        color = Kasb.Mut
+                    )
                 }
 
                 if (!cast.isNullOrBlank()) {
@@ -447,6 +460,46 @@ fun DetailOverlay(
                         }
                     }
                     Spacer(Modifier.height(10.dp))
+
+                    if (suggestions.isNotEmpty()) {
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            stringResource(R.string.more_from_folder),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontSize = Kasb.Type.section
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            contentPadding = PaddingValues(end = 30.dp)
+                        ) {
+                            items(suggestions.take(14), key = { it.id }) { other ->
+                                Column(
+                                    Modifier
+                                        .width(112.dp)
+                                        .clickable { onOpenSuggestion(other) }
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(2f / 3f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                    ) {
+                                        Art(other.icon, ArtShape.POSTER, Modifier.fillMaxSize())
+                                    }
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        other.name,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = Kasb.Type.micro,
+                                        color = Kasb.Txt,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
