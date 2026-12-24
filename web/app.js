@@ -396,9 +396,9 @@ function openItem(it) {
   var plot = it.plot || '';
   $('sheet-plot').textContent = plot ? plot : 'السيرفر مفيش عنده وصف للعنوان ده.';
   $('sheet').classList.remove('hidden');
-  var play = $('sheet-play');
-  play.onclick = function () { closeSheet(); play(it); };
-  setFocus(play);
+  var playBtn = $('sheet-play');
+  playBtn.onclick = function () { closeSheet(); play(it); };
+  setFocus(playBtn);
   S.stack.push('sheet');
 
   if (!plot && S.server.kind !== 'm3u') {
