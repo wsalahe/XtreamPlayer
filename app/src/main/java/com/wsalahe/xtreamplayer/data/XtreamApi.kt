@@ -114,19 +114,22 @@ class XtreamApi(private val server: Server) {
      * org.json builds half a million strings at once and kills the app on a phone, so a light scan
      * reads the fields we need straight out of the text and never materialises the object graph.
      */
-    fun countItems(tab: Tab): Int = stats(tab).first
+    fun countItems(tab: Tab): Int = stats(tab).total
 
     /**
      * How many entries each category holds, from one pass over the same list the app already
      * downloads for counts. Nothing is retained except the numbers.
      */
-    fun stats(tab: Tab): Pair<Int, Map<String, Int>> {
+    class Stats(val total: Int, val counts: Map<String, Int>, val art: Map<String, String>)
+
+    fun stats(tab: Tab): Stats {
         val action = when (tab) {
             Tab.LIVE -> "get_live_streams"
             Tab.MOVIES -> "get_vod_streams"
             Tab.SERIES -> "get_series"
         }
         val out = HashMap<String, Int>(1024)
+        val art = HashMap<String, String>(256)
         val idKey = if (tab == Tab.SERIES) "\"series_id\"" else "\"stream_id\""
         var total = 0
         Http.scan(apiUrl(action), 60000) { win ->
@@ -143,12 +146,37 @@ class XtreamApi(private val server: Server) {
                 while (j < win.length && win[j] != '"' && win[j] != ',' && win[j] != '}') j++
                 if (j > start) {
                     val id = win.substring(start, j).trim()
-                    if (id.isNotEmpty()) out[id] = (out[id] ?: 0) + 1
+                    if (id.isNotEmpty()) {
+                        out[id] = (out[id] ?: 0) + 1
+                        // the artwork for the folder card is the poster of its first entry
+                        if (!art.containsKey(id)) artBefore(win, i)?.let { art[id] = it }
+                    }
                 }
                 i = win.indexOf("\"category_id\"", i + 13)
             }
         }
-        return total to out
+        return Stats(total, out, art)
+    }
+
+    /**
+     * The image of the item that ends just before [before]: the API writes stream_icon (or cover on
+     * a series) ahead of category_id inside the same object, so the nearest one backwards is the
+     * poster of that entry. Bounded to a short window so the scan stays linear.
+     */
+    private fun artBefore(win: String, before: Int): String? {
+        val from = maxOf(0, before - 4000)
+        val seg = win.substring(from, before)
+        val k = maxOf(seg.lastIndexOf("\"stream_icon\""), seg.lastIndexOf("\"cover\""))
+        if (k < 0) return null
+        var j = seg.indexOf(':', k)
+        if (j < 0) return null
+        j++
+        while (j < seg.length && (seg[j] == ' ' || seg[j] == '\t')) j++
+        if (j >= seg.length || seg[j] != '"') return null
+        j++
+        val start = j
+        while (j < seg.length && seg[j] != '"') j++
+        return seg.substring(start, j).takeIf { it.startsWith("http") }
     }
 
     fun itemsLite(tab: Tab): List<MediaItem> {

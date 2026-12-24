@@ -15,9 +15,12 @@ ffmpeg -y -loglevel error -f lavfi -i "testsrc2=size=1280x720:rate=25" -f lavfi 
 ffmpeg -y -loglevel error -f lavfi -i "testsrc2=size=1280x720:rate=25" -f lavfi -i "sine=frequency=220:sample_rate=44100" \
   -t 30 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 64k -movflags +faststart media/movie.mp4
 
+# A poster that behaves like real catalogue artwork: high contrast, busy, and with big type of its
+# own. A smooth gradient hides a sheet title that cannot survive a noisy poster, so the test art
+# must be noisy on purpose.
 poster() {
   ffmpeg -y -loglevel error -f lavfi -i "gradients=s=400x600:c0=$2:c1=$3:d=1" -frames:v 1 \
-    -vf "drawtext=fontfile=$FONT:text='$4':fontcolor=white:fontsize=44:x=(w-text_w)/2:y=(h-text_h)/2-40,drawtext=fontfile=$FONT:text='$5':fontcolor=0x5EEAD4:fontsize=26:x=(w-text_w)/2:y=(h-text_h)/2+40" \
+    -vf "noise=alls=64:allf=t+u,drawbox=x=0:y=90:w=400:h=70:color=0xFFE9A8@0.75:t=fill,drawbox=x=40:y=300:w=320:h=54:color=black@0.55:t=fill,drawbox=x=0:y=470:w=400:h=130:color=0xD9694C@0.65:t=fill,drawtext=fontfile=$FONT:text='$4':fontcolor=white:fontsize=54:x=(w-text_w)/2:y=108:borderw=4:bordercolor=black,drawtext=fontfile=$FONT:text='$5':fontcolor=0xFFE9A8:fontsize=30:x=(w-text_w)/2:y=498:borderw=3:bordercolor=black" \
     "media/poster$1.png"
 }
 poster 0 0x1b2a4a 0x6d5efc "Desert Run" "2019"

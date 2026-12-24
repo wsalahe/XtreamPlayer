@@ -64,6 +64,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     var openCategory by mutableStateOf<String?>(null)
     var lastCategory by mutableStateOf<Map<Tab, String?>>(emptyMap())
     var categoryCounts by mutableStateOf<Map<String, Int>>(emptyMap())
+    var categoryArt by mutableStateOf<Map<String, String>>(emptyMap())
 
     // ---- updates
     var updateRelease by mutableStateOf<com.wsalahe.xtreamplayer.data.Updater.Release?>(null)
@@ -186,6 +187,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         val peekCats = Repo.peekCategories(server, tab)
         if (peekCats != null) categories = peekCats
         Repo.peekCategoryCounts(server, tab)?.let { categoryCounts = it }
+        categoryArt = Repo.peekCategoryArt(server, tab)
         val folder = openCategory
         if (folder == null) {
             items = emptyList()
@@ -221,6 +223,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
                 if (folder == null && categoryCounts.isEmpty()) {
                     runCatching { Repo.stats(server, tab) }.getOrNull()?.let { (_, per) ->
                         if (myToken == loadToken && per.isNotEmpty()) categoryCounts = per
+                        if (myToken == loadToken) categoryArt = Repo.peekCategoryArt(server, tab)
                     }
                 }
             } catch (e: Exception) {
@@ -337,6 +340,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
                 runCatching { Repo.stats(server, t) }.getOrNull()?.let { (n, per) ->
                     if (n > 0) counts = counts + (t to n)
                     if (t == tab && per.isNotEmpty()) categoryCounts = per
+                    if (t == tab) categoryArt = Repo.peekCategoryArt(server, t)
                 }
             }
         }

@@ -150,6 +150,19 @@ object Repo {
 
     private fun countsKey(server: Server, tab: Tab) = "cc|${server.id}|$tab"
 
+    private fun artKey(server: Server, tab: Tab) = "ca|${server.id}|$tab"
+
+    /** One poster per folder, taken from the first entry in it; empty until the first scan lands. */
+    fun peekCategoryArt(server: Server, tab: Tab): Map<String, String> =
+        DiskCache.get(artKey(server, tab))?.let { raw ->
+            runCatching {
+                val o = org.json.JSONObject(raw)
+                val m = HashMap<String, String>(o.length())
+                for (k in o.keys()) o.optString(k).takeIf { it.isNotEmpty() }?.let { m[k] = it }
+                m
+            }.getOrNull()
+        } ?: emptyMap()
+
     fun peekCategoryCounts(server: Server, tab: Tab): Map<String, Int>? =
         DiskCache.get(countsKey(server, tab))?.let { raw ->
             runCatching {
@@ -174,9 +187,26 @@ object Repo {
                 val k = i.categoryId ?: continue
                 m[k] = (m[k] ?: 0) + 1
             }
+            val art = HashMap<String, String>()
+            for (i in all) {
+                val k = i.categoryId ?: continue
+                if (!art.containsKey(k)) i.icon?.let { art[k] = it }
+            }
+            if (art.isNotEmpty()) {
+                val o = org.json.JSONObject()
+                for ((k, v) in art) o.put(k, v)
+                DiskCache.put(artKey(server, tab), o.toString())
+            }
             return@withContext all.size to m
         }
-        val (total, m) = XtreamApi(server).stats(tab)
+        val st = XtreamApi(server).stats(tab)
+        val total = st.total
+        val m = st.counts
+        if (st.art.isNotEmpty()) {
+            val o = org.json.JSONObject()
+            for ((k, v) in st.art) o.put(k, v)
+            DiskCache.put(artKey(server, tab), o.toString())
+        }
         if (m.isNotEmpty()) {
             val o = org.json.JSONObject()
             for ((k, v) in m) o.put(k, v)

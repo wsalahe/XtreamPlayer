@@ -54,6 +54,8 @@ object Kasb {
         val xl = 24.dp
         val xxl = 32.dp
         val bottomBar = 108.dp
+        /** Grid padding: the bar's footprint plus a gutter, so the last row scrolls clear of it. */
+        val gridBottom = 136.dp
     }
 
     object Elev {

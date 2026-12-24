@@ -66,6 +66,9 @@ fun Art(
         ArtShape.THUMB -> if (Images.dataSaver) 150 to 225 else 240 to 360
     }
     var natural by remember(url) { mutableStateOf(0) }
+    // a small source is drawn at its own size only where the slot has the same shape as the art.
+    // A wide backdrop always fills: a centred poster inside a 16:9 frame leaves a hard-edged box.
+    val small = shape != ArtShape.WIDE && natural in 1 until (w * 0.62).toInt()
 
     Box(modifier, contentAlignment = Alignment.Center) {
         // the placeholder is always underneath, so a card never flashes empty
@@ -78,7 +81,7 @@ fun Art(
                     )
                 )
         )
-        if (url != null && natural in 1 until (w * 0.62).toInt()) {
+        if (url != null && small) {
             // a small source: fill the frame with a soft blurred copy so there are no black bars,
             // then draw the real image at its own size on top of it
             // a quarter-size copy, stretched: soft like a blur without a RenderEffect, which
@@ -100,7 +103,7 @@ fun Art(
                     .allowHardware(true)
                     .build(),
                 contentDescription = null,
-                contentScale = if (natural in 1 until (w * 0.62).toInt()) ContentScale.None else ContentScale.Crop,
+                contentScale = if (small) ContentScale.None else ContentScale.Crop,
                 alignment = Alignment.Center,
                 onSuccess = { state -> natural = state.result.drawable?.intrinsicWidth ?: 0 },
                 onError = { natural = 0 },

@@ -36,7 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -145,12 +147,17 @@ fun DetailOverlay(
                 } else {
                     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Kasb.Card2, Kasb.Ink))))
                 }
+                // the poster behind the title is artwork, not a gradient: a noisy one has to be
+                // pushed down hard enough that the type wins on any catalogue
                 Box(
                     Modifier
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color.Transparent, Kasb.Ink.copy(alpha = 0.35f), Color(0xFF14121F))
+                                0f to Color.Black.copy(alpha = 0.22f),
+                                0.45f to Color.Black.copy(alpha = 0.52f),
+                                0.78f to Kasb.Ink.copy(alpha = 0.88f),
+                                1f to Color(0xFF14121F)
                             )
                         )
                 )
@@ -170,7 +177,9 @@ fun DetailOverlay(
                 Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp, vertical = 14.dp)) {
                     Text(
                         title,
-                        style = MaterialTheme.typography.displayLarge,
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            shadow = Shadow(Color.Black.copy(alpha = 0.85f), Offset(0f, 2f), 14f)
+                        ),
                         fontSize = Kasb.Type.screen,
                         lineHeight = 32.sp,
                         maxLines = 2,

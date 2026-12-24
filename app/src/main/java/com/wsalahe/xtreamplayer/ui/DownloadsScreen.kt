@@ -102,7 +102,7 @@ fun DownloadsScreen(vm: com.wsalahe.xtreamplayer.AppVm, onPlayFile: (DownloadTas
             }
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = Kasb.Space.bottomBar),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = Kasb.Space.gridBottom),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(tasks, key = { it.key }) { task ->

@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -279,6 +280,7 @@ private fun FolderScreen(vm: AppVm, tab: Tab) {
     val cats = vm.categories
     val counts = vm.categoryCounts
     val last = vm.lastCategory[tab]
+    var folderQuery by remember(tab) { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -317,6 +319,32 @@ private fun FolderScreen(vm: AppVm, tab: Tab) {
             }
         }
 
+        // a line can carry hundreds of folders: typing narrows the list before it is scrolled
+        if (cats.size > 5) {
+            OutlinedTextField(
+                value = folderQuery,
+                onValueChange = { folderQuery = it },
+                placeholder = { Text(stringResource(R.string.search_folders), style = MaterialTheme.typography.labelSmall) },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = Kasb.Mut, modifier = Modifier.size(18.dp)) },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Kasb.Amber,
+                    unfocusedBorderColor = Kasb.Line,
+                    focusedContainerColor = Kasb.Card2,
+                    unfocusedContainerColor = Kasb.Card2,
+                    focusedTextColor = Kasb.Txt,
+                    unfocusedTextColor = Kasb.Txt,
+                    cursorColor = Kasb.Amber
+                ),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            )
+            Spacer(Modifier.height(12.dp))
+        }
+
+        val shown = if (folderQuery.isBlank()) cats else cats.filter { it.name.contains(folderQuery.trim(), true) }
+        val tall = cats.size <= 6
+
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 cats.isEmpty() && vm.loading -> LoadingBox()
@@ -325,31 +353,43 @@ private fun FolderScreen(vm: AppVm, tab: Tab) {
                     title = stringResource(R.string.no_results),
                     subtitle = stringResource(R.string.empty_hint)
                 )
+                shown.isEmpty() -> EmptyState(
+                    title = stringResource(R.string.no_results),
+                    subtitle = stringResource(R.string.empty_hint)
+                )
                 else -> LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = Kasb.Space.bottomBar),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = Kasb.Space.gridBottom),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item {
-                        FolderCard(
-                            name = stringResource(R.string.favourites),
-                            count = vm.favItems.size,
-                            accent = Kasb.Clay,
-                            marked = false,
-                            onClick = { vm.openFavourites() }
-                        )
+                    // an empty favourites folder used to lead the screen and read as a fault;
+                    // it appears once there is something in it
+                    if (vm.favItems.isNotEmpty()) {
+                        item(key = "__fav") {
+                            FolderCard(
+                                name = stringResource(R.string.favourites),
+                                count = vm.favItems.size,
+                                art = vm.favItems.firstOrNull()?.icon,
+                                accent = Kasb.Clay,
+                                marked = false,
+                                tall = tall,
+                                onClick = { vm.openFavourites() }
+                            )
+                        }
                     }
-                    items(cats, key = { it.id }) { cat ->
+                    items(shown, key = { it.id }) { cat ->
                         FolderCard(
                             name = cat.name,
                             count = counts[cat.id],
+                            art = vm.categoryArt[cat.id],
                             accent = when (tab) {
                                 Tab.LIVE -> Kasb.Amber
                                 Tab.MOVIES -> Kasb.Copper
                                 Tab.SERIES -> Kasb.Sand
                             },
                             marked = cat.id == last,
+                            tall = tall,
                             onClick = { vm.openFolder(cat.id) }
                         )
                     }
@@ -360,53 +400,89 @@ private fun FolderScreen(vm: AppVm, tab: Tab) {
 }
 
 @Composable
-private fun FolderCard(name: String, count: Int?, accent: Color, marked: Boolean, onClick: () -> Unit) {
-    Column(
+private fun FolderCard(
+    name: String,
+    count: Int?,
+    art: String?,
+    accent: Color,
+    marked: Boolean,
+    tall: Boolean,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .height(if (tall) 224.dp else 176.dp)
+            .clip(shape)
             .background(Brush.verticalGradient(listOf(Kasb.Card2, Kasb.Card)))
             .border(
-                if (marked) 1.2.dp else 1.dp,
-                if (marked) accent.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.07f),
-                RoundedCornerShape(18.dp)
+                if (marked) 1.4.dp else 1.dp,
+                if (marked) accent.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.07f),
+                shape
             )
             .clickable(onClick = onClick)
-            .padding(14.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (art != null) {
+            Art(art, ArtShape.POSTER, Modifier.fillMaxSize())
+        } else {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.20f), Kasb.Card, Kasb.Card)))
+            )
+        }
+        // whatever the poster is, the name and the count stay readable on top of it
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Kasb.Ink.copy(alpha = 0.18f), Kasb.Ink.copy(alpha = 0.55f), Kasb.Ink.copy(alpha = 0.96f))
+                    )
+                )
+        )
+        Box(
+            Modifier
+                .align(Alignment.TopStart)
+                .padding(10.dp)
+                .size(26.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.38f)),
+            contentAlignment = Alignment.Center
+        ) {
+            ChevronBack(Kasb.Txt, 7.dp, 1.4.dp)
+        }
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(12.dp)) {
             Text(
                 text = name,
                 style = MaterialTheme.typography.titleMedium,
                 fontSize = Kasb.Type.card,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.weight(1f)
+                textAlign = TextAlign.Start
             )
-            Spacer(Modifier.width(6.dp))
-            ChevronBack(Kasb.Mut, 8.dp, 1.5.dp)
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (count == null) {
-                Shimmer(Modifier.width(46.dp).height(12.dp), 5.dp)
-            } else {
-                Text(
-                    text = String.format(java.util.Locale.US, "%d", count) + " " + stringResource(R.string.items_word),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = Kasb.Type.micro,
-                    color = accent
-                )
-            }
-            if (marked) {
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.last_opened),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = Kasb.Type.micro,
-                    color = Kasb.Mut
-                )
+            Spacer(Modifier.height(5.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (count == null) {
+                    Shimmer(Modifier.width(46.dp).height(11.dp), 5.dp)
+                } else {
+                    Text(
+                        text = String.format(java.util.Locale.US, "%d", count) + " " + stringResource(R.string.items_word),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = Kasb.Type.micro,
+                        color = accent
+                    )
+                }
+                if (marked) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.last_opened),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = Kasb.Type.micro,
+                        color = Kasb.Mut
+                    )
+                }
             }
         }
     }
