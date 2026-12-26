@@ -170,10 +170,6 @@ object Downloads {
             conn.connectTimeout = 15000
             conn.readTimeout = 15000
             conn.setRequestProperty("User-Agent", Http.userAgent)
-        if (append) {
-            val have = runCatching { File(target.absolutePath).length() }.getOrDefault(0L)
-            if (have > 0) conn.setRequestProperty("Range", "bytes=$have-")
-        }
             val len = conn.contentLengthLong
             conn.disconnect()
             if (len > 0) return len
@@ -343,7 +339,7 @@ object Downloads {
             MediaScannerConnection.scanFile(context, arrayOf(out.absolutePath), null, null)
             "file://" + out.absolutePath
         }
-    }
+    }.getOrNull()
 
     private fun mimeOf(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
         "mp4", "m4v" -> "video/mp4"
@@ -370,6 +366,10 @@ object Downloads {
         conn.connectTimeout = 20000
         conn.readTimeout = 30000
         conn.setRequestProperty("User-Agent", Http.userAgent)
+        if (append) {
+            val have = if (target.exists()) target.length() else 0L
+            if (have > 0) conn.setRequestProperty("Range", "bytes=$have-")
+        }
         conn.inputStream.use { input ->
             RandomAccessFile(target, "rw").use { raf ->
                 if (append) raf.seek(raf.length()) else raf.setLength(0)
