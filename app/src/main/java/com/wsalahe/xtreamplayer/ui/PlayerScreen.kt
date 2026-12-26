@@ -66,6 +66,7 @@ import com.wsalahe.xtreamplayer.AppVm
 import com.wsalahe.xtreamplayer.R
 import com.wsalahe.xtreamplayer.data.Episode
 import com.wsalahe.xtreamplayer.data.HistoryEntry
+import com.wsalahe.xtreamplayer.data.Downloads
 import com.wsalahe.xtreamplayer.data.MediaItem
 import com.wsalahe.xtreamplayer.data.Repo
 import com.wsalahe.xtreamplayer.data.Server
@@ -97,7 +98,10 @@ fun PlayerScreen(
     var index by remember { mutableStateOf(if (queue.isEmpty()) -1 else startIndex.coerceIn(0, queue.lastIndex)) }
     var current by remember { mutableStateOf(item) }
     var currentEp by remember { mutableStateOf(episode) }
-    var url by remember { mutableStateOf(Repo.streamUrl(server, item, episode, vm.liveFormat)) }
+    /* a finished download plays from the phone, no network at all */
+    var url by remember {
+        mutableStateOf(Downloads.doneUri(item, episode) ?: Repo.streamUrl(server, item, episode, vm.liveFormat))
+    }
     var triedTs by remember { mutableStateOf(false) }
     var showControls by remember { mutableStateOf(true) }
     var controlsTick by remember { mutableStateOf(0) }
@@ -108,6 +112,11 @@ fun PlayerScreen(
     var tracks by remember { mutableStateOf<Tracks?>(null) }
     var dialog by remember { mutableStateOf(0) }
     var errorText by remember { mutableStateOf<String?>(null) }
+
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        com.wsalahe.xtreamplayer.data.Playback.active = true
+        onDispose { com.wsalahe.xtreamplayer.data.Playback.active = false }
+    }
 
     val isLive = current.tab == Tab.LIVE && currentEp == null
     val exo = remember { ExoPlayer.Builder(context).build().apply { playWhenReady = true } }
@@ -224,7 +233,7 @@ fun PlayerScreen(
         current = queue[idx]
         currentEp = null
         triedTs = false
-        url = Repo.streamUrl(server, queue[idx], null, vm.liveFormat)
+        url = Downloads.doneUri(queue[idx], null) ?: Repo.streamUrl(server, queue[idx], null, vm.liveFormat)
         poke()
     }
 

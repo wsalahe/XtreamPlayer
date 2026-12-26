@@ -153,5 +153,10 @@
     <string name="download_choose">اختار جودة التحميل</string>
     <string name="download_one_quality">السيرفر بيوفر جودة واحدة للعنوان ده</string>
     <string name="download_start">نزّل</string>
+    <string name="download_warn_title">اتصال واحد بس على خطك</string>
+    <string name="download_warn_body">التحميل بياخد الاتصال كله، فلو حاجة شغالة هتقطع. التحميلات بتمشي واحد ورا التاني، وبتتسجل في مجلد التنزيلات على الموبايل.</string>
+    <string name="download_busy_playing">اقفل المشغّل الأول وبعدين نزّل</string>
+    <string name="download_storage_reason">محتاج إذن التخزين علشان الملف يتحفظ في التنزيلات</string>
+
     <string name="download_mb">%1$s</string>
 </resources>

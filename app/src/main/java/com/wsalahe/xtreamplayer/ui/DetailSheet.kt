@@ -79,7 +79,62 @@ fun DetailOverlay(
     var tiers by remember(item.id) { mutableStateOf<List<com.wsalahe.xtreamplayer.data.QualityTier>>(emptyList()) }
     var tiersLoading by remember(item.id) { mutableStateOf(false) }
     var picked by remember(item.id) { mutableStateOf(0) }
+    var askConnection by remember(item.id) { mutableStateOf(false) }
+    var pendingTier by remember(item.id) { mutableStateOf<com.wsalahe.xtreamplayer.data.QualityTier?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
+
+    /* Below Android 10 the public Downloads folder needs a runtime permission;
+       from 10 up MediaStore needs none, so nothing is asked there. */
+    val startDownload: (com.wsalahe.xtreamplayer.data.QualityTier) -> Unit = { tier ->
+        Downloads.start(context, server, item, tier, pickerFor)
+    }
+    val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val tier = pendingTier
+        pendingTier = null
+        if (granted && tier != null) startDownload(tier)
+    }
+    val beginDownload: (com.wsalahe.xtreamplayer.data.QualityTier) -> Unit = { tier ->
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q &&
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingTier = tier
+            permissionLauncher.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            startDownload(tier)
+        }
+    }
+
+    /* the warning he gets once, on the tap, before anything starts */
+    if (askConnection) {
+        val busy = com.wsalahe.xtreamplayer.data.Playback.active
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { askConnection = false; pendingTier = null },
+            title = { androidx.compose.material3.Text(stringResource(R.string.download_warn_title)) },
+            text = {
+                androidx.compose.material3.Text(
+                    if (busy) stringResource(R.string.download_busy_playing) else stringResource(R.string.download_warn_body)
+                )
+            },
+            confirmButton = {
+                if (!busy) {
+                    androidx.compose.material3.TextButton(onClick = {
+                        askConnection = false
+                        val tier = pendingTier
+                        if (tier != null) beginDownload(tier)
+                    }) { androidx.compose.material3.Text(stringResource(R.string.download_start)) }
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { askConnection = false; pendingTier = null }) {
+                    androidx.compose.material3.Text(stringResource(android.R.string.cancel))
+                }
+            }
+        )
+    }
 
     // the sheet owns the back button while it is open, otherwise back leaves the app
     androidx.activity.compose.BackHandler(enabled = true) {
@@ -459,8 +514,9 @@ fun DetailOverlay(
                                     .background(Brush.linearGradient(listOf(Kasb.Vio, Kasb.Blue)))
                                     .clickable {
                                         val tier = tiers.getOrNull(picked) ?: return@clickable
-                                        Downloads.start(context, server, item, tier, pickerFor)
+                                        pendingTier = tier
                                         showPicker = false
+                                        askConnection = true
                                     },
                                 contentAlignment = Alignment.Center
                             ) {

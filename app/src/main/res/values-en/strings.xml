@@ -152,5 +152,9 @@
     <string name="download_choose">Choose download quality</string>
     <string name="download_one_quality">This server serves one quality for this title</string>
     <string name="download_start">Download</string>
+    <string name="download_warn_title">One connection on your line</string>
+    <string name="download_warn_body">A download takes the whole line, so anything playing will stop. Downloads run one at a time and are saved in the phone's Downloads folder.</string>
+    <string name="download_busy_playing">Stop the player first, then download</string>
+    <string name="download_storage_reason">Storage permission is needed to save the file in Downloads</string>
     <string name="download_mb">%1$s</string>
 </resources>

@@ -1,6 +1,11 @@
 package com.wsalahe.xtreamplayer.data
 
+import android.content.ContentValues
 import android.content.Context
+import android.media.MediaScannerConnection
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,8 +14,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileOutputStream
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
@@ -57,10 +65,17 @@ const val STATE_PAUSED = "paused"
 const val STATE_DONE = "done"
 const val STATE_FAILED = "failed"
 
+/** true while the player is on screen: a download takes the only connection */
+object Playback {
+    var active by mutableStateOf(false)
+}
+
 object Downloads {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val jobs = HashMap<String, Job>()
+    /* one connection on his line: the queue is the gate */
+    private val gate = Mutex()
     private val cancelFlags = HashMap<String, Boolean>()
 
     var tasks by mutableStateOf<List<DownloadTask>>(emptyList())
@@ -155,6 +170,10 @@ object Downloads {
             conn.connectTimeout = 15000
             conn.readTimeout = 15000
             conn.setRequestProperty("User-Agent", Http.userAgent)
+        if (append) {
+            val have = runCatching { File(target.absolutePath).length() }.getOrDefault(0L)
+            if (have > 0) conn.setRequestProperty("Range", "bytes=$have-")
+        }
             val len = conn.contentLengthLong
             conn.disconnect()
             if (len > 0) return len
@@ -199,7 +218,7 @@ object Downloads {
                 tab = item.tab.name,
                 episodeId = episode?.id,
                 totalBytes = tier.sizeBytes,
-                state = STATE_RUNNING
+                state = STATE_QUEUED
             )
         )
         cancelFlags[key] = false
@@ -246,6 +265,16 @@ object Downloads {
         item: MediaItem,
         tier: QualityTier,
         episode: Episode?
+    ) = gate.withLock {
+        runDownloadLocked(context, key, item, tier, episode)
+    }
+
+    private suspend fun runDownloadLocked(
+        context: Context,
+        key: String,
+        item: MediaItem,
+        tier: QualityTier,
+        episode: Episode?
     ) {
         val safe = (item.name + "_" + (episode?.title ?: "") + "_" + tier.label)
             .replace(Regex("[^A-Za-z0-9\\u0600-\\u06FF._-]"), "_")
@@ -268,15 +297,68 @@ object Downloads {
                     patch(key) { it.copy(bytes = written) }
                 }
             }
-            patch(key) { it.copy(state = STATE_DONE, bytes = target.length()) }
+            val shown = publish(context, target, target.name)
+            patch(key) { it.copy(state = STATE_DONE, bytes = target.length(), filePath = shown ?: target.absolutePath) }
+            if (shown != null) runCatching { target.delete() }
         } else {
             target.delete()
-            copyUrl(tier.url, target, append = false) { written ->
+            /* resume where the provider allows it: ask for the rest of the file */
+            val have = if (target.exists()) target.length() else 0L
+            copyUrl(tier.url, target, append = have > 0) { written ->
                 patch(key) { it.copy(bytes = written) }
             }
-            patch(key) { it.copy(state = STATE_DONE, bytes = target.length()) }
+            val shown = publish(context, target, target.name)
+            patch(key) { it.copy(state = STATE_DONE, bytes = target.length(), filePath = shown ?: target.absolutePath) }
+            if (shown != null) runCatching { target.delete() }
         }
     }
+
+    /**
+     * Put the finished file where he can see it: the phone's Downloads folder.
+     * Returns a uri the player can open, or null when the platform refuses and
+     * the app-private copy stays the source.
+     */
+    private fun publish(context: Context, file: File, name: String): String? = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, name)
+                put(MediaStore.Downloads.MIME_TYPE, mimeOf(name))
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Kasb")
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val resolver = context.contentResolver
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
+            resolver.openOutputStream(uri)?.use { out ->
+                file.inputStream().use { it.copyTo(out, 64 * 1024) }
+            } ?: return null
+            values.clear()
+            values.put(MediaStore.Downloads.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            uri.toString()
+        } else {
+            @Suppress("DEPRECATION")
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Kasb").apply { mkdirs() }
+            val out = File(dir, name)
+            file.inputStream().use { input -> FileOutputStream(out).use { input.copyTo(it, 64 * 1024) } }
+            MediaScannerConnection.scanFile(context, arrayOf(out.absolutePath), null, null)
+            "file://" + out.absolutePath
+        }
+    }
+
+    private fun mimeOf(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
+        "mp4", "m4v" -> "video/mp4"
+        "mkv" -> "video/x-matroska"
+        "ts" -> "video/mp2t"
+        "avi" -> "video/x-msvideo"
+        "webm" -> "video/webm"
+        else -> "application/octet-stream"
+    }
+
+    /** the uri of a finished download for this film or episode, if there is one */
+    fun doneUri(item: MediaItem, episode: Episode?): String? =
+        tasks.firstOrNull {
+            it.state == STATE_DONE && it.tab == item.tab.name && it.key.startsWith(item.tab.name + ":" + item.id + ":" + (episode?.id ?: "") + ":")
+        }?.filePath
 
     private fun copyUrl(
         url: String,
